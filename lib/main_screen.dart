@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'home_screen.dart';
 
 class MainScreen extends StatefulWidget {
   const MainScreen({super.key});
@@ -11,7 +12,7 @@ class _MainScreenState extends State<MainScreen> {
   int _currentIndex = 0;
 
   final List<Widget> _pages = const [
-    Center(child: Text('Home')),
+    HomeScreen(),
     Center(child: Text('Collection')),
     Center(child: Text('Map')),
     Center(child: Text('Profile')),
