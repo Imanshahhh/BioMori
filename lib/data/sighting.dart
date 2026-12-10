@@ -1,0 +1,43 @@
+class Sighting {
+  final int? id;
+  final String speciesName;
+  final String type; // 'animal' or 'plant'
+  final String photoPath;
+  final double? latitude;
+  final double? longitude;
+  final String notes;
+  final DateTime date;
+
+  Sighting({
+    this.id,
+    required this.speciesName,
+    required this.type,
+    required this.photoPath,
+    this.latitude,
+    this.longitude,
+    this.notes = '',
+    required this.date,
+  });
+
+  Map<String, dynamic> toMap() => {
+        'id': id,
+        'speciesName': speciesName,
+        'type': type,
+        'photoPath': photoPath,
+        'latitude': latitude,
+        'longitude': longitude,
+        'notes': notes,
+        'date': date.toIso8601String(),
+      };
+
+  factory Sighting.fromMap(Map<String, dynamic> m) => Sighting(
+        id: m['id'] as int?,
+        speciesName: m['speciesName'] as String,
+        type: m['type'] as String,
+        photoPath: m['photoPath'] as String,
+        latitude: m['latitude'] as double?,
+        longitude: m['longitude'] as double?,
+        notes: (m['notes'] as String?) ?? '',
+        date: DateTime.parse(m['date'] as String),
+      );
+}

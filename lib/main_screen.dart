@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'screens/sightings_list_screen.dart';
 import 'home_screen.dart';
 import 'collection_screen.dart';
 
@@ -16,7 +17,7 @@ class _MainScreenState extends State<MainScreen> {
   // Temporary pages for Map and Profile. We will replace them later.
   final List<Widget> _pages = const [
     HomeScreen(),
-    CollectionScreen(),
+    Center(child: Text('Collection')),
     Center(child: Text('Map')),
     Center(child: Text('Profile')),
   ];
