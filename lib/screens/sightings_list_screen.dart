@@ -26,7 +26,6 @@ class _SightingsListScreenState extends State<SightingsListScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Sightings')),
       floatingActionButton: FloatingActionButton(
         onPressed: _openLog,
         child: const Icon(Icons.add),

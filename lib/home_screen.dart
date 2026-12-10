@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'screens/log_sighting_screen.dart';
 import 'theme.dart';
 import 'species.dart';
 
@@ -89,10 +90,9 @@ class HomeScreen extends StatelessWidget {
         SizedBox(
           width: double.infinity,
           child: ElevatedButton.icon(
-            onPressed: () {
-              // Placeholder. Later this will open the Log Sighting screen.
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Log Sighting screen coming soon')),
+          onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const LogSightingScreen()),
               );
             },
             icon: const Icon(Icons.add_a_photo),
