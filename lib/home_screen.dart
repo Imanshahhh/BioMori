@@ -1,12 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 import 'theme.dart';
+import 'species.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    // Sample values for now. Later they will come from the database.
+    // Sample values for now, later come from the database.
     final int points = 120;
     final int animalsCollected = 3;
     final int plantsCollected = 1;
@@ -82,8 +83,7 @@ class HomeScreen extends StatelessWidget {
             ),
           ),
         ),
-
-                const SizedBox(height: 16),
+        const SizedBox(height: 16),
 
         // Main action button
         SizedBox(
@@ -99,7 +99,61 @@ class HomeScreen extends StatelessWidget {
             label: const Text('Log a Sighting'),
           ),
         ),
+        const SizedBox(height: 24),
+
+        // Recently discovered
+        Text(
+          'Recently discovered',
+          style: Theme.of(context).textTheme.titleLarge,
+        ),
+        const SizedBox(height: 8),
+        SizedBox(
+          height: 150,
+          child: ListView.builder(
+            scrollDirection: Axis.horizontal,
+            itemCount: Species.samples.length,
+            itemBuilder: (BuildContext context, int index) {
+              return buildSpeciesCard(Species.samples[index]);
+            },
+          ),
+        ),
       ],
+    );
+  }
+
+  // A small card for one species
+  Widget buildSpeciesCard(Species species) {
+    return SizedBox(
+      width: 120,
+      child: Card(
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              CircleAvatar(
+                radius: 24,
+                backgroundColor: AppColors.secondary,
+                child: Icon(
+                  species.category == 'Animal' ? Icons.pets : Icons.eco,
+                  color: AppColors.textMain,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                species.commonName,
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontWeight: FontWeight.w700,
+                  fontSize: 13,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
