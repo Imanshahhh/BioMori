@@ -7,7 +7,7 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Sample values for now, later come from the database.
+    // Sample values for now. Later they will come from the database.
     final int points = 120;
     final int animalsCollected = 3;
     final int plantsCollected = 1;
@@ -90,7 +90,7 @@ class HomeScreen extends StatelessWidget {
           width: double.infinity,
           child: ElevatedButton.icon(
             onPressed: () {
-              // Placeholder
+              // Placeholder. Later this will open the Log Sighting screen.
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(content: Text('Log Sighting screen coming soon')),
               );
@@ -117,6 +117,15 @@ class HomeScreen extends StatelessWidget {
             },
           ),
         ),
+        const SizedBox(height: 16),
+
+        // Featured species
+        Text(
+          'Featured species',
+          style: Theme.of(context).textTheme.titleLarge,
+        ),
+        const SizedBox(height: 8),
+        buildFeaturedCard(Species.samples[0]),
       ],
     );
   }
@@ -152,6 +161,77 @@ class HomeScreen extends StatelessWidget {
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+
+  // A bigger card for the featured species
+  Widget buildFeaturedCard(Species species) {
+    return Card(
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Row(
+          children: [
+            // Photo placeholder (real photo comes later)
+            Container(
+              width: 80,
+              height: 80,
+              decoration: BoxDecoration(
+                color: AppColors.secondary,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Icon(
+                species.category == 'Animal' ? Icons.pets : Icons.eco,
+                size: 40,
+                color: AppColors.textMain,
+              ),
+            ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    species.commonName,
+                    style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.textMain,
+                    ),
+                  ),
+                  Text(
+                    species.scientificName,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontStyle: FontStyle.italic,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.secondary,
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Text(
+                      species.category,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.textMain,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );
