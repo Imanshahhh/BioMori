@@ -82,6 +82,23 @@ class HomeScreen extends StatelessWidget {
             ),
           ),
         ),
+
+                const SizedBox(height: 16),
+
+        // Main action button
+        SizedBox(
+          width: double.infinity,
+          child: ElevatedButton.icon(
+            onPressed: () {
+              // Placeholder
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('Log Sighting screen coming soon')),
+              );
+            },
+            icon: const Icon(Icons.add_a_photo),
+            label: const Text('Log a Sighting'),
+          ),
+        ),
       ],
     );
   }
