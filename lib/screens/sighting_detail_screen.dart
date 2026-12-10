@@ -1,0 +1,263 @@
+import 'dart:io';
+import 'package:material_ui/material_ui.dart';
+import '../data/sighting.dart';
+import '../data/sighting_db.dart';
+import '../species.dart';
+import '../theme.dart';
+
+class SightingDetailScreen extends StatefulWidget {
+  final Species species;
+
+  const SightingDetailScreen({super.key, required this.species});
+
+  @override
+  State<SightingDetailScreen> createState() => _SightingDetailScreenState();
+}
+
+class _SightingDetailScreenState extends State<SightingDetailScreen> {
+  List<Sighting> _mySightings = []; // sightings of this species, newest first
+  bool _isLoading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadSightings();
+  }
+
+  // Reads the database and keeps only the sightings of this species
+  Future<void> _loadSightings() async {
+    final all = await SightingDb.instance.getAll(); // newest first
+    List<Sighting> mine = [];
+    for (Sighting s in all) {
+      if (s.speciesName == widget.species.commonName) {
+        mine.add(s);
+      }
+    }
+    if (!mounted) return;
+    setState(() {
+      _mySightings = mine;
+      _isLoading = false;
+    });
+  }
+
+  // Turns a date into text, for example: 10 Dec 2026, 1:24 PM
+  String getDateText(DateTime d) {
+    List<String> months = [
+      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+    ];
+    int hour12 = d.hour % 12 == 0 ? 12 : d.hour % 12;
+    String minute = d.minute.toString().padLeft(2, '0');
+    String ampm = d.hour >= 12 ? 'PM' : 'AM';
+    return '${d.day} ${months[d.month - 1]} ${d.year}, $hour12:$minute $ampm';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final Species species = widget.species;
+
+    return Scaffold(
+      appBar: AppBar(title: Text(species.commonName)),
+      body: _isLoading
+          ? const Center(child: CircularProgressIndicator())
+          : ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                // Photo
+                buildPhoto(),
+                const SizedBox(height: 16),
+
+                // Names
+                Text(
+                  species.commonName,
+                  style: Theme.of(context).textTheme.headlineMedium,
+                ),
+                Text(
+                  species.scientificName,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontStyle: FontStyle.italic,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+                const SizedBox(height: 12),
+
+                // Chips: category and conservation status
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    buildTag(species.category, AppColors.secondary),
+                    if (species.conservationStatus != 'To be verified')
+                      buildTag(
+                          species.conservationStatus, const Color(0xFFEFE3D6)),
+                  ],
+                ),
+                const SizedBox(height: 20),
+
+                // About
+                Text('About', style: Theme.of(context).textTheme.titleLarge),
+                const SizedBox(height: 4),
+                Text(
+                  species.description,
+                  style: Theme.of(context).textTheme.bodyMedium,
+                ),
+                const SizedBox(height: 16),
+
+                // Habitat
+                Text('Habitat', style: Theme.of(context).textTheme.titleLarge),
+                const SizedBox(height: 4),
+                Text(
+                  species.habitat,
+                  style: Theme.of(context).textTheme.bodyMedium,
+                ),
+                const SizedBox(height: 16),
+
+                // Did you know?
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: AppColors.secondary,
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Icon(Icons.lightbulb_outline,
+                          color: AppColors.textMain),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text(
+                              'Did you know?',
+                              style: TextStyle(
+                                fontWeight: FontWeight.w800,
+                                color: AppColors.textMain,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              species.fact,
+                              style:
+                                  const TextStyle(color: AppColors.textMain),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 20),
+
+                // Your sighting
+                Text(
+                  'Your sighting',
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+                const SizedBox(height: 8),
+                buildSightingInfo(),
+              ],
+            ),
+    );
+  }
+
+  // Large photo: your latest photo, or an icon box if there is none
+  Widget buildPhoto() {
+    final Widget placeholder = Container(
+      color: AppColors.secondary,
+      child: Center(
+        child: Icon(
+          widget.species.category == 'Animal' ? Icons.pets : Icons.eco,
+          size: 64,
+          color: AppColors.textMain,
+        ),
+      ),
+    );
+
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(16),
+      child: SizedBox(
+        height: 220,
+        width: double.infinity,
+        child: _mySightings.isEmpty
+            ? placeholder
+            : Image.file(
+                File(_mySightings.first.photoPath),
+                fit: BoxFit.cover,
+                errorBuilder: (context, error, stackTrace) => placeholder,
+              ),
+      ),
+    );
+  }
+
+  // A small rounded label
+  Widget buildTag(String text, Color color) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Text(
+        text,
+        style: const TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.w700,
+          color: AppColors.textMain,
+        ),
+      ),
+    );
+  }
+
+  // Date, location, notes and points of this species
+  Widget buildSightingInfo() {
+    if (_mySightings.isEmpty) {
+      return const Text('No sighting saved yet.');
+    }
+
+    final Sighting latest = _mySightings.first;
+    final int count = _mySightings.length;
+    // Points: 50 for the first sighting + 5 for every repeat
+    final int points = 50 + 5 * (count - 1);
+
+    return Card(
+      margin: EdgeInsets.zero,
+      child: Column(
+        children: [
+          ListTile(
+            leading: const Icon(Icons.access_time, color: AppColors.primary),
+            title: Text(getDateText(latest.date)),
+          ),
+          const Divider(height: 1),
+          ListTile(
+            leading: const Icon(Icons.location_on, color: AppColors.primary),
+            title: Text(latest.latitude == null
+                ? 'No location saved'
+                : '${latest.latitude!.toStringAsFixed(5)}, ${latest.longitude!.toStringAsFixed(5)}'),
+          ),
+          const Divider(height: 1),
+          ListTile(
+            leading: const Icon(Icons.notes, color: AppColors.primary),
+            title: Text(latest.notes.isEmpty ? 'No notes' : latest.notes),
+          ),
+          const Divider(height: 1),
+          ListTile(
+            leading: const Icon(Icons.emoji_events, color: AppColors.accent),
+            title: const Text('Points earned'),
+            subtitle: Text(count == 1 ? 'Seen 1 time' : 'Seen $count times'),
+            trailing: Text(
+              '+$points',
+              style: const TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.w800,
+                color: AppColors.primary,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

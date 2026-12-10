@@ -3,6 +3,7 @@ import '../data/sighting.dart';
 import '../data/sighting_db.dart';
 import '../species.dart';
 import '../theme.dart';
+import 'sighting_detail_screen.dart';
 
 class CollectionScreen extends StatefulWidget {
   const CollectionScreen({super.key});
@@ -184,9 +185,11 @@ class _CollectionScreenState extends State<CollectionScreen> {
     if (isDiscovered(species)) {
       return GestureDetector(
         onTap: () {
-          // Placeholder. Later this will open the Sighting Detail screen.
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('${species.commonName} detail coming soon')),
+          // Open the detail screen for this species
+          Navigator.of(context).push(
+            MaterialPageRoute(
+              builder: (_) => SightingDetailScreen(species: species),
+            ),
           );
         },
         child: Card(
