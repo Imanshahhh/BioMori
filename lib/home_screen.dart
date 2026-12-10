@@ -7,7 +7,7 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Sample values for now. Later they will come from the database.
+    // Sample values for now
     final int points = 120;
     final int animalsCollected = 3;
     final int plantsCollected = 1;
@@ -174,7 +174,7 @@ class HomeScreen extends StatelessWidget {
         padding: const EdgeInsets.all(16),
         child: Row(
           children: [
-            // Photo placeholder (real photo comes later)
+            // Photo placeholder 
             Container(
               width: 80,
               height: 80,
