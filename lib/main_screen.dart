@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'home_screen.dart';
 import 'screens/collection_screen.dart';
+import 'screens/profile_screen.dart';
 
 class MainScreen extends StatefulWidget {
   const MainScreen({super.key});
@@ -17,7 +18,7 @@ class _MainScreenState extends State<MainScreen> {
     HomeScreen(),
     CollectionScreen(),
     Center(child: Text('Map')),
-    Center(child: Text('Profile')),
+    ProfileScreen(),
   ];
 
   @override
