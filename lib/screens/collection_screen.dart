@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
-import 'theme.dart';
-import 'species.dart';
+import '../data/sighting.dart';
+import '../data/sighting_db.dart';
+import '../species.dart';
+import '../theme.dart';
 
 class CollectionScreen extends StatefulWidget {
   const CollectionScreen({super.key});
@@ -13,11 +15,37 @@ class _CollectionScreenState extends State<CollectionScreen> {
   final TextEditingController _searchController = TextEditingController();
   String _searchText = '';
   String _selectedCategory = 'All';
+  List<Sighting> _sightings = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _loadSightings(); // same idea as _refreshJournals in Lab 5
+  }
 
   @override
   void dispose() {
     _searchController.dispose();
     super.dispose();
+  }
+
+  // Reads all saved sightings from the database
+  Future<void> _loadSightings() async {
+    final data = await SightingDb.instance.getAll();
+    if (!mounted) return;
+    setState(() {
+      _sightings = data;
+    });
+  }
+
+  // A species is discovered if there is a saved sighting with its name
+  bool isDiscovered(Species species) {
+    for (Sighting s in _sightings) {
+      if (s.speciesName == species.commonName) {
+        return true;
+      }
+    }
+    return false;
   }
 
   // Returns only the species that match the search and the selected chip
@@ -35,11 +63,10 @@ class _CollectionScreenState extends State<CollectionScreen> {
     return result;
   }
 
-  // Counts how many species are discovered
   int countDiscovered() {
     int count = 0;
     for (Species s in Species.samples) {
-      if (s.discovered) {
+      if (isDiscovered(s)) {
         count++;
       }
     }
@@ -154,7 +181,7 @@ class _CollectionScreenState extends State<CollectionScreen> {
 
   // One card in the grid: discovered or not discovered yet
   Widget buildSpeciesCard(Species species) {
-    if (species.discovered) {
+    if (isDiscovered(species)) {
       return GestureDetector(
         onTap: () {
           // Placeholder. Later this will open the Sighting Detail screen.
