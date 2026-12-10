@@ -94,7 +94,7 @@ class _LogSightingScreenState extends State<LogSightingScreen> {
               Container(
                 height: 220,
                 decoration: BoxDecoration(
-                  color: Colors.black12,
+                  color: Theme.of(context).colorScheme.surfaceContainerHighest,
                   borderRadius: BorderRadius.circular(12),
                 ),
                 clipBehavior: Clip.antiAlias,
