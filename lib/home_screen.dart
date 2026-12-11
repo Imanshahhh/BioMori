@@ -111,7 +111,7 @@ class HomeScreen extends StatelessWidget {
           height: 150,
           child: ListView.builder(
             scrollDirection: Axis.horizontal,
-            itemCount: Species.samples.length,
+            itemCount: 4,
             itemBuilder: (BuildContext context, int index) {
               return buildSpeciesCard(Species.samples[index]);
             },
