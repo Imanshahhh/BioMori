@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-import 'screens/sightings_list_screen.dart';
 import 'home_screen.dart';
+import 'screens/collection_screen.dart';
 
 class MainScreen extends StatefulWidget {
   const MainScreen({super.key});
@@ -10,11 +10,12 @@ class MainScreen extends StatefulWidget {
 }
 
 class _MainScreenState extends State<MainScreen> {
+  // Which tab is selected: 0 = Home, 1 = Collection, 2 = Map, 3 = Profile
   int _currentIndex = 0;
 
   final List<Widget> _pages = const [
     HomeScreen(),
-    SightingsListScreen(),
+    CollectionScreen(),
     Center(child: Text('Map')),
     Center(child: Text('Profile')),
   ];
