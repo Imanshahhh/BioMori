@@ -1,9 +1,11 @@
+
 import 'dart:io';
 import 'package:material_ui/material_ui.dart';
 import '../data/sighting.dart';
 import '../data/sighting_db.dart';
 import '../species.dart';
 import '../theme.dart';
+import 'sighting_entry_screen.dart';
 
 class SightingDetailScreen extends StatefulWidget {
   final Species species;
@@ -15,7 +17,7 @@ class SightingDetailScreen extends StatefulWidget {
 }
 
 class _SightingDetailScreenState extends State<SightingDetailScreen> {
-  List<Sighting> _mySightings = []; // sightings of this species, newest first
+  List<Sighting> _mySightings = [];
   bool _isLoading = true;
 
   @override
@@ -24,31 +26,34 @@ class _SightingDetailScreenState extends State<SightingDetailScreen> {
     _loadSightings();
   }
 
-  // Reads the database and keeps only the sightings of this species
   Future<void> _loadSightings() async {
-    final all = await SightingDb.instance.getAll(); // newest first
+    final all = await SightingDb.instance.getAll();
     List<Sighting> mine = [];
+
     for (Sighting s in all) {
       if (s.speciesName == widget.species.commonName) {
         mine.add(s);
       }
     }
+
     if (!mounted) return;
+
     setState(() {
       _mySightings = mine;
       _isLoading = false;
     });
   }
 
-  // Turns a date into text, for example: 10 Dec 2026, 1:24 PM
   String getDateText(DateTime d) {
     List<String> months = [
       'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
       'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
     ];
+
     int hour12 = d.hour % 12 == 0 ? 12 : d.hour % 12;
     String minute = d.minute.toString().padLeft(2, '0');
     String ampm = d.hour >= 12 ? 'PM' : 'AM';
+
     return '${d.day} ${months[d.month - 1]} ${d.year}, $hour12:$minute $ampm';
   }
 
@@ -90,13 +95,18 @@ class _SightingDetailScreenState extends State<SightingDetailScreen> {
                     buildTag(species.category, AppColors.secondary),
                     if (species.conservationStatus != 'To be verified')
                       buildTag(
-                          species.conservationStatus, const Color(0xFFEFE3D6)),
+                        species.conservationStatus,
+                        const Color(0xFFEFE3D6),
+                      ),
                   ],
                 ),
                 const SizedBox(height: 20),
 
                 // About
-                Text('About', style: Theme.of(context).textTheme.titleLarge),
+                Text(
+                  'About',
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
                 const SizedBox(height: 4),
                 Text(
                   species.description,
@@ -105,7 +115,10 @@ class _SightingDetailScreenState extends State<SightingDetailScreen> {
                 const SizedBox(height: 16),
 
                 // Habitat
-                Text('Habitat', style: Theme.of(context).textTheme.titleLarge),
+                Text(
+                  'Habitat',
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
                 const SizedBox(height: 4),
                 Text(
                   species.habitat,
@@ -123,8 +136,10 @@ class _SightingDetailScreenState extends State<SightingDetailScreen> {
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Icon(Icons.lightbulb_outline,
-                          color: AppColors.textMain),
+                      const Icon(
+                        Icons.lightbulb_outline,
+                        color: AppColors.textMain,
+                      ),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Column(
@@ -140,8 +155,9 @@ class _SightingDetailScreenState extends State<SightingDetailScreen> {
                             const SizedBox(height: 4),
                             Text(
                               species.fact,
-                              style:
-                                  const TextStyle(color: AppColors.textMain),
+                              style: const TextStyle(
+                                color: AppColors.textMain,
+                              ),
                             ),
                           ],
                         ),
@@ -158,12 +174,22 @@ class _SightingDetailScreenState extends State<SightingDetailScreen> {
                 ),
                 const SizedBox(height: 8),
                 buildSightingInfo(),
+
+                // All sightings
+                if (_mySightings.isNotEmpty) ...[
+                  const SizedBox(height: 20),
+                  Text(
+                    'All sightings (${_mySightings.length})',
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
+                  const SizedBox(height: 8),
+                  buildSightingList(),
+                ],
               ],
             ),
     );
   }
 
-  // Large photo: your latest photo, or an icon box if there is none
   Widget buildPhoto() {
     final Widget placeholder = Container(
       color: AppColors.secondary,
@@ -192,7 +218,6 @@ class _SightingDetailScreenState extends State<SightingDetailScreen> {
     );
   }
 
-  // A small rounded label
   Widget buildTag(String text, Color color) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
@@ -211,6 +236,46 @@ class _SightingDetailScreenState extends State<SightingDetailScreen> {
     );
   }
 
+  // One row per sighting; tap to edit or delete
+  Widget buildSightingList() {
+    return Card(
+      margin: EdgeInsets.zero,
+      child: Column(
+        children: [
+          for (final Sighting s in _mySightings)
+            ListTile(
+              leading: ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: Image.file(
+                  File(s.photoPath),
+                  width: 48,
+                  height: 48,
+                  fit: BoxFit.cover,
+                  errorBuilder: (c, e, st) =>
+                      const Icon(Icons.image_not_supported),
+                ),
+              ),
+              title: Text(getDateText(s.date)),
+              subtitle: Text(
+                s.notes.isEmpty ? 'No notes' : s.notes,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () async {
+                final changed = await Navigator.of(context).push<bool>(
+                  MaterialPageRoute(
+                    builder: (_) => SightingEntryScreen(sighting: s),
+                  ),
+                );
+                if (changed == true) _loadSightings();
+              },
+            ),
+        ],
+      ),
+    );
+  }
+
   // Date, location, notes and points of this species
   Widget buildSightingInfo() {
     if (_mySightings.isEmpty) {
@@ -219,7 +284,6 @@ class _SightingDetailScreenState extends State<SightingDetailScreen> {
 
     final Sighting latest = _mySightings.first;
     final int count = _mySightings.length;
-    // Points: 50 for the first sighting + 5 for every repeat
     final int points = 50 + 5 * (count - 1);
 
     return Card(
@@ -227,26 +291,44 @@ class _SightingDetailScreenState extends State<SightingDetailScreen> {
       child: Column(
         children: [
           ListTile(
-            leading: const Icon(Icons.access_time, color: AppColors.primary),
+            leading: const Icon(
+              Icons.access_time,
+              color: AppColors.primary,
+            ),
             title: Text(getDateText(latest.date)),
           ),
           const Divider(height: 1),
           ListTile(
-            leading: const Icon(Icons.location_on, color: AppColors.primary),
-            title: Text(latest.latitude == null
-                ? 'No location saved'
-                : '${latest.latitude!.toStringAsFixed(5)}, ${latest.longitude!.toStringAsFixed(5)}'),
+            leading: const Icon(
+              Icons.location_on,
+              color: AppColors.primary,
+            ),
+            title: Text(
+              latest.latitude == null || latest.longitude == null
+                  ? 'No location saved'
+                  : '${latest.latitude!.toStringAsFixed(5)}, ${latest.longitude!.toStringAsFixed(5)}',
+            ),
           ),
           const Divider(height: 1),
           ListTile(
-            leading: const Icon(Icons.notes, color: AppColors.primary),
-            title: Text(latest.notes.isEmpty ? 'No notes' : latest.notes),
+            leading: const Icon(
+              Icons.notes,
+              color: AppColors.primary,
+            ),
+            title: Text(
+              latest.notes.isEmpty ? 'No notes' : latest.notes,
+            ),
           ),
           const Divider(height: 1),
           ListTile(
-            leading: const Icon(Icons.emoji_events, color: AppColors.accent),
+            leading: const Icon(
+              Icons.emoji_events,
+              color: AppColors.accent,
+            ),
             title: const Text('Points earned'),
-            subtitle: Text(count == 1 ? 'Seen 1 time' : 'Seen $count times'),
+            subtitle: Text(
+              count == 1 ? 'Seen 1 time' : 'Seen $count times',
+            ),
             trailing: Text(
               '+$points',
               style: const TextStyle(

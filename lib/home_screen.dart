@@ -1,19 +1,45 @@
+
 import 'package:material_ui/material_ui.dart';
 import 'screens/log_sighting_screen.dart';
+import 'services/points_service.dart';
 import 'theme.dart';
 import 'species.dart';
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
   @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  HomeStats? _stats;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final s = await PointsService.load();
+    if (!mounted) return;
+    setState(() => _stats = s);
+  }
+
+  @override
   Widget build(BuildContext context) {
-    // Sample values for now
-    final int points = 120;
-    final int animalsCollected = 3;
-    final int plantsCollected = 1;
-    final int totalSpecies = 20;
-    final int collected = animalsCollected + plantsCollected;
+    final stats = _stats;
+
+    if (stats == null) {
+      return const Center(child: CircularProgressIndicator());
+    }
+
+    final int points = stats.points;
+    final int animalsCollected = stats.animals;
+    final int plantsCollected = stats.plants;
+    final int totalSpecies = Species.samples.length;
+    final int collected = stats.speciesFound;
 
     return ListView(
       padding: const EdgeInsets.all(16),
@@ -57,7 +83,9 @@ class HomeScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 12),
                 LinearProgressIndicator(
-                  value: collected / totalSpecies,
+                  value: totalSpecies == 0
+                      ? 0
+                      : (collected / totalSpecies).clamp(0.0, 1.0),
                   minHeight: 10,
                   color: AppColors.primary,
                   backgroundColor: AppColors.secondary,
@@ -90,10 +118,13 @@ class HomeScreen extends StatelessWidget {
         SizedBox(
           width: double.infinity,
           child: ElevatedButton.icon(
-          onPressed: () {
-              Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const LogSightingScreen()),
+            onPressed: () async {
+              await Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => const LogSightingScreen(),
+                ),
               );
+              _load();
             },
             icon: const Icon(Icons.add_a_photo),
             label: const Text('Log a Sighting'),
@@ -107,16 +138,18 @@ class HomeScreen extends StatelessWidget {
           style: Theme.of(context).textTheme.titleLarge,
         ),
         const SizedBox(height: 8),
-        SizedBox(
-          height: 150,
-          child: ListView.builder(
-            scrollDirection: Axis.horizontal,
-            itemCount: 4,
-            itemBuilder: (BuildContext context, int index) {
-              return buildSpeciesCard(Species.samples[index]);
-            },
-          ),
-        ),
+        stats.recent.isEmpty
+            ? const Text('Nothing yet. Log your first sighting!')
+            : SizedBox(
+                height: 150,
+                child: ListView.builder(
+                  scrollDirection: Axis.horizontal,
+                  itemCount: stats.recent.length,
+                  itemBuilder: (BuildContext context, int index) {
+                    return buildSpeciesCard(stats.recent[index]);
+                  },
+                ),
+              ),
         const SizedBox(height: 16),
 
         // Featured species
@@ -144,7 +177,9 @@ class HomeScreen extends StatelessWidget {
                 radius: 24,
                 backgroundColor: AppColors.secondary,
                 child: Icon(
-                  species.category == 'Animal' ? Icons.pets : Icons.eco,
+                  species.category == 'Animal'
+                      ? Icons.pets
+                      : Icons.eco,
                   color: AppColors.textMain,
                 ),
               ),
@@ -174,7 +209,7 @@ class HomeScreen extends StatelessWidget {
         padding: const EdgeInsets.all(16),
         child: Row(
           children: [
-            // Photo placeholder 
+            // Photo placeholder
             Container(
               width: 80,
               height: 80,
@@ -183,7 +218,9 @@ class HomeScreen extends StatelessWidget {
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Icon(
-                species.category == 'Animal' ? Icons.pets : Icons.eco,
+                species.category == 'Animal'
+                    ? Icons.pets
+                    : Icons.eco,
                 size: 40,
                 color: AppColors.textMain,
               ),
