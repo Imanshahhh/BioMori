@@ -14,7 +14,8 @@ class SightingDetailScreen extends StatefulWidget {
   const SightingDetailScreen({super.key, required this.species});
 
   @override
-  State<SightingDetailScreen> createState() => _SightingDetailScreenState();
+  State<SightingDetailScreen> createState() =>
+      _SightingDetailScreenState();
 }
 
 class _SightingDetailScreenState extends State<SightingDetailScreen> {
@@ -205,15 +206,32 @@ class _SightingDetailScreenState extends State<SightingDetailScreen> {
 
     return ClipRRect(
       borderRadius: BorderRadius.circular(16),
-      child: SizedBox(
-        height: 220,
-        width: double.infinity,
+      child: AspectRatio(
+        aspectRatio: 4 / 3,
         child: _mySightings.isEmpty
             ? placeholder
-            : Image.file(
-                File(_mySightings.first.photoPath),
-                fit: BoxFit.cover,
-                errorBuilder: (context, error, stackTrace) => placeholder,
+            : GestureDetector(
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => Scaffold(
+                      backgroundColor: Colors.black,
+                      appBar: AppBar(),
+                      body: Center(
+                        child: InteractiveViewer(
+                          child: Image.file(
+                            File(_mySightings.first.photoPath),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                child: Image.file(
+                  File(_mySightings.first.photoPath),
+                  fit: BoxFit.cover,
+                  alignment: Alignment.topCenter,
+                  errorBuilder: (context, error, stackTrace) => placeholder,
+                ),
               ),
       ),
     );
@@ -286,7 +304,7 @@ class _SightingDetailScreenState extends State<SightingDetailScreen> {
     final Sighting latest = _mySightings.first;
     final int count = _mySightings.length;
     final int points =
-     PointsService.speciesPoints(widget.species.commonName, count);
+        PointsService.speciesPoints(widget.species.commonName, count);
 
     return Card(
       margin: EdgeInsets.zero,

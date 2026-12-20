@@ -1,3 +1,4 @@
+
 import 'dart:io';
 import 'package:material_ui/material_ui.dart';
 import '../data/sighting.dart';
@@ -84,7 +85,8 @@ class _LogSightingScreenState extends State<LogSightingScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(text),
-        backgroundColor: isError ? const Color(0xFFB3261E) : AppColors.primary,
+        backgroundColor:
+            isError ? const Color(0xFFB3261E) : AppColors.primary,
       ),
     );
   }
@@ -108,8 +110,9 @@ class _LogSightingScreenState extends State<LogSightingScreen> {
         isNewSpecies = false;
       }
     }
-     final int points =
-      PointsService.sightingPoints(_selectedSpecies!.commonName, isNewSpecies);
+
+    final int points =
+        PointsService.sightingPoints(_selectedSpecies!.commonName, isNewSpecies);
 
     await SightingDb.instance.insert(Sighting(
       speciesName: _selectedSpecies!.commonName,
@@ -120,6 +123,7 @@ class _LogSightingScreenState extends State<LogSightingScreen> {
       notes: _notesCtrl.text.trim(),
       date: _dateTime,
     ));
+
     if (!mounted) return;
 
     showMessage(isNewSpecies
@@ -136,34 +140,38 @@ class _LogSightingScreenState extends State<LogSightingScreen> {
         padding: const EdgeInsets.all(16),
         children: [
           // Photo area
-          Container(
-            height: 200,
-            decoration: BoxDecoration(
-              color: AppColors.surface,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: AppColors.secondary, width: 2),
-            ),
-            clipBehavior: Clip.antiAlias,
-            child: _photoPath == null
-                ? const Center(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(Icons.add_a_photo,
-                            size: 40, color: AppColors.textSecondary),
-                        SizedBox(height: 8),
-                        Text(
-                          'No photo yet',
-                          style: TextStyle(color: AppColors.textSecondary),
-                        ),
-                      ],
+          AspectRatio(
+            aspectRatio: 4 / 3,
+            child: Container(
+              decoration: BoxDecoration(
+                color: AppColors.surface,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: AppColors.secondary, width: 2),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: _photoPath == null
+                  ? const Center(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(Icons.add_a_photo,
+                              size: 40, color: AppColors.textSecondary),
+                          SizedBox(height: 8),
+                          Text(
+                            'No photo yet',
+                            style: TextStyle(
+                                color: AppColors.textSecondary),
+                          ),
+                        ],
+                      ),
+                    )
+                  : Image.file(
+                      File(_photoPath!),
+                      fit: BoxFit.cover,
+                      alignment: Alignment.topCenter,
+                      width: double.infinity,
                     ),
-                  )
-                : Image.file(
-                    File(_photoPath!),
-                    fit: BoxFit.cover,
-                    width: double.infinity,
-                  ),
+            ),
           ),
           const SizedBox(height: 12),
 
