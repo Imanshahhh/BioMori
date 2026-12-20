@@ -9,6 +9,7 @@ class Species {
   String habitat;
   String fact;
   String conservationStatus;
+  String localRarity; // 'Common', 'Uncommon' or 'Rare' (how likely a user is to see it)
 
   Species(
     this.id,
@@ -19,8 +20,9 @@ class Species {
     this.description,
     this.habitat,
     this.fact,
-    this.conservationStatus,
-  );
+    this.conservationStatus, [
+    this.localRarity = 'Common',
+  ]);
 
   // Draft sample data (20 species)
   static List<Species> samples = [
@@ -36,7 +38,8 @@ class Species {
         'A social otter that hunts fish in groups.',
         'Rivers, ponds and wetlands',
         'Otters live in family groups.',
-        'Vulnerable'),
+        'Vulnerable',
+        'Uncommon'),
 
     Species(3, 'Plantain Squirrel', 'Callosciurus notatus', 'Animal',
         'assets/images/squirrel.jpg',
@@ -71,7 +74,8 @@ class Species {
         'A large cuckoo with a loud, rising call.',
         'Parks, gardens and forest edges',
         'Koels lay their eggs in the nests of other birds.',
-        'Least Concern'),
+        'Least Concern',
+        'Uncommon'),
 
     Species(8, 'Common Sun Skink', 'Eutropis multifasciata', 'Animal',
         'assets/images/skink.jpg',
@@ -85,7 +89,8 @@ class Species {
         'A black butterfly with white patches.',
         'Gardens and forest edges',
         'Some females copy the look of other butterflies.',
-        'Not Evaluated'),
+        'Not Evaluated',
+        'Uncommon'),
 
     Species(10, 'Oriental Magpie-Robin', 'Copsychus saularis', 'Animal',
         'assets/images/magpie_robin.jpg',
