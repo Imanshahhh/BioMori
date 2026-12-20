@@ -6,6 +6,7 @@ import '../data/sighting_db.dart';
 import '../species.dart';
 import '../theme.dart';
 import 'sighting_entry_screen.dart';
+import '../services/points_service.dart';
 
 class SightingDetailScreen extends StatefulWidget {
   final Species species;
@@ -284,7 +285,8 @@ class _SightingDetailScreenState extends State<SightingDetailScreen> {
 
     final Sighting latest = _mySightings.first;
     final int count = _mySightings.length;
-    final int points = 50 + 5 * (count - 1);
+    final int points =
+     PointsService.speciesPoints(widget.species.commonName, count);
 
     return Card(
       margin: EdgeInsets.zero,

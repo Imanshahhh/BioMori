@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../data/sighting.dart';
 import '../data/sighting_db.dart';
 import '../services/device_service.dart';
+import '../services/points_service.dart';
 import '../species.dart';
 import '../theme.dart';
 
@@ -107,7 +108,8 @@ class _LogSightingScreenState extends State<LogSightingScreen> {
         isNewSpecies = false;
       }
     }
-    final int points = isNewSpecies ? 50 : 5;
+     final int points =
+      PointsService.sightingPoints(_selectedSpecies!.commonName, isNewSpecies);
 
     await SightingDb.instance.insert(Sighting(
       speciesName: _selectedSpecies!.commonName,

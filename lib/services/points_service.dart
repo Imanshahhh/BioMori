@@ -12,7 +12,36 @@ class HomeStats {
 }
 
 class PointsService {
-  // Same rule as the Log screen: 50 for a new species, 5 for each repeat
+  // Rarity multiplier from the seed species' conservation status.
+  // Species not in the seed list count as x1.
+  static int multiplierFor(String speciesName) {
+    for (final sp in Species.samples) {
+      if (sp.commonName == speciesName) {
+        switch (sp.conservationStatus) {
+          case 'Critically Endangered':
+            return 8;
+          case 'Endangered':
+            return 5;
+          case 'Vulnerable':
+            return 3;
+          case 'Near Threatened':
+            return 2;
+          default:
+            return 1;
+        }
+      }
+    }
+    return 1;
+  }
+
+  // Points for one new sighting: 50 if first time, 5 if a repeat, times rarity
+  static int sightingPoints(String speciesName, bool isNew) =>
+      (isNew ? 50 : 5) * multiplierFor(speciesName);
+
+  // Total points for a species seen [count] times
+  static int speciesPoints(String speciesName, int count) =>
+      (50 + 5 * (count - 1)) * multiplierFor(speciesName);
+
   static Future<HomeStats> load() async {
     final all = await SightingDb.instance.getAll(); // newest first
     final Map<String, int> counts = {};
@@ -25,7 +54,7 @@ class PointsService {
     }
     int points = 0, animals = 0, plants = 0;
     counts.forEach((name, n) {
-      points += 50 + 5 * (n - 1);
+      points += speciesPoints(name, n);
       if (types[name] == 'plant') {
         plants++;
       } else {
@@ -38,7 +67,6 @@ class PointsService {
         if (sp.commonName == name) recent.add(sp);
       }
     }
-    final int seedFound = recent.length;
-    return HomeStats(points, animals, plants, seedFound, recent);
+    return HomeStats(points, animals, plants, recent.length, recent);
   }
 }
