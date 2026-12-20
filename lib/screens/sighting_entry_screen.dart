@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:material_ui/material_ui.dart';
 import '../data/sighting.dart';
 import '../data/sighting_db.dart';
+import '../utils/date_text.dart';
 import '../theme.dart';
 
 class SightingEntryScreen extends StatefulWidget {
@@ -179,9 +180,7 @@ class _SightingEntryScreenState extends State<SightingEntryScreen> {
             // Date
             ListTile(
               leading: const Icon(Icons.schedule),
-              title: Text(
-                _s.date.toLocal().toString().substring(0, 16),
-              ),
+              title: Text(formatDate(_s.date.toLocal())),
             ),
 
             // Location
