@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:material_ui/material_ui.dart';
 import '../data/sighting.dart';
 import '../data/sighting_db.dart';
+import '../theme.dart';
 
 class SightingEntryScreen extends StatefulWidget {
   final Sighting sighting;
@@ -122,28 +123,68 @@ class _SightingEntryScreenState extends State<SightingEntryScreen> {
         body: ListView(
           padding: const EdgeInsets.all(16),
           children: [
+            // Photo preview with fullscreen zoom
             ClipRRect(
-              borderRadius: BorderRadius.circular(12),
-              child: Image.file(
-                File(_s.photoPath),
-                height: 260,
-                fit: BoxFit.cover,
+              borderRadius: BorderRadius.circular(16),
+              child: AspectRatio(
+                aspectRatio: 4 / 3,
+                child: GestureDetector(
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => Scaffold(
+                        backgroundColor: Colors.black,
+                        appBar: AppBar(),
+                        body: Center(
+                          child: InteractiveViewer(
+                            child: Image.file(File(_s.photoPath)),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  child: Image.file(
+                    File(_s.photoPath),
+                    fit: BoxFit.cover,
+                    alignment: Alignment.topCenter,
+                  ),
+                ),
               ),
             ),
             const SizedBox(height: 16),
-            Text(
-              _s.speciesName,
-              style: text.headlineSmall,
+
+            // Species name and category
+            Text(_s.speciesName, style: text.headlineMedium),
+            const SizedBox(height: 8),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                decoration: BoxDecoration(
+                  color: AppColors.secondary,
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Text(
+                  _s.type == 'plant' ? 'Plant' : 'Animal',
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.textMain,
+                  ),
+                ),
+              ),
             ),
             const SizedBox(height: 8),
-            Chip(label: Text(_s.type)),
-            const SizedBox(height: 8),
+
+            // Date
             ListTile(
               leading: const Icon(Icons.schedule),
               title: Text(
                 _s.date.toLocal().toString().substring(0, 16),
               ),
             ),
+
+            // Location
             ListTile(
               leading: const Icon(Icons.location_on),
               title: Text(
@@ -152,6 +193,8 @@ class _SightingEntryScreenState extends State<SightingEntryScreen> {
                     : '${_s.latitude!.toStringAsFixed(5)}, ${_s.longitude!.toStringAsFixed(5)}',
               ),
             ),
+
+            // Notes
             ListTile(
               leading: const Icon(Icons.notes),
               title: Text(
