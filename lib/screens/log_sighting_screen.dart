@@ -5,6 +5,7 @@ import '../data/sighting.dart';
 import '../data/sighting_db.dart';
 import '../services/device_service.dart';
 import '../services/points_service.dart';
+import 'species_search_sheet.dart';
 import '../species.dart';
 import '../theme.dart';
 
@@ -19,8 +20,13 @@ class _LogSightingScreenState extends State<LogSightingScreen> {
   final TextEditingController _notesCtrl = TextEditingController();
   final DateTime _dateTime = DateTime.now();
 
-  String _type = 'animal'; // 'animal' or 'plant'
-  Species? _selectedSpecies; // null means nothing selected yet
+  static final Species _other =
+      Species(0, 'Other species...', '', '', '', '', '', '', '');
+
+  int _dropVer = 0;
+
+  String _type = 'animal';
+  Species? _selectedSpecies;
   String? _photoPath;
   double? _lat;
   double? _lng;
@@ -41,8 +47,11 @@ class _LogSightingScreenState extends State<LogSightingScreen> {
 
   Future<void> _fetchLocation() async {
     setState(() => _locating = true);
+
     final pos = await DeviceService.instance.getCurrentLocation();
+
     if (!mounted) return;
+
     setState(() {
       _lat = pos?.latitude;
       _lng = pos?.longitude;
@@ -53,34 +62,44 @@ class _LogSightingScreenState extends State<LogSightingScreen> {
   Future<void> _pickPhoto(bool fromCamera) async {
     final path =
         await DeviceService.instance.pickPhoto(fromCamera: fromCamera);
+
     if (!mounted || path == null) return;
+
     setState(() => _photoPath = path);
   }
 
-  // Returns only the species of the selected category
+  // Returns only species belonging to the selected category.
   List<Species> getSpeciesForType() {
     List<Species> result = [];
+
     for (Species s in Species.samples) {
       if (s.category.toLowerCase() == _type) {
         result.add(s);
       }
     }
+
     return result;
   }
 
-  // Turns the date into text, for example: 10 Dec 2026, 1:24 PM
+  // Formats the date and time.
   String getDateText() {
     List<String> months = [
       'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
       'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
     ];
-    int hour12 = _dateTime.hour % 12 == 0 ? 12 : _dateTime.hour % 12;
+
+    int hour12 = _dateTime.hour % 12 == 0
+        ? 12
+        : _dateTime.hour % 12;
+
     String minute = _dateTime.minute.toString().padLeft(2, '0');
     String ampm = _dateTime.hour >= 12 ? 'PM' : 'AM';
-    return '${_dateTime.day} ${months[_dateTime.month - 1]} ${_dateTime.year}, $hour12:$minute $ampm';
+
+    return '${_dateTime.day} ${months[_dateTime.month - 1]} '
+        '${_dateTime.year}, $hour12:$minute $ampm';
   }
 
-  // Shows a short message at the bottom (red for errors, green otherwise)
+  // Displays success and error messages.
   void showMessage(String text, {bool isError = false}) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -96,46 +115,64 @@ class _LogSightingScreenState extends State<LogSightingScreen> {
       showMessage('Please select a species first', isError: true);
       return;
     }
+
     if (_photoPath == null) {
       showMessage('Please add a photo', isError: true);
       return;
     }
+
     setState(() => _saving = true);
 
-    // Points: 50 for a new species, 5 for a species you already have
-    final List<Sighting> existing = await SightingDb.instance.getAll();
+    // 50 points for a new species, 5 for an existing species.
+    final List<Sighting> existing =
+        await SightingDb.instance.getAll();
+
     bool isNewSpecies = true;
+
     for (Sighting s in existing) {
       if (s.speciesName == _selectedSpecies!.commonName) {
         isNewSpecies = false;
+        break;
       }
     }
 
-    final int points =
-        PointsService.sightingPoints(_selectedSpecies!.commonName, isNewSpecies);
+    final int points = PointsService.sightingPoints(
+      _selectedSpecies!.commonName,
+      isNewSpecies,
+    );
 
-    await SightingDb.instance.insert(Sighting(
-      speciesName: _selectedSpecies!.commonName,
-      type: _type,
-      photoPath: _photoPath!,
-      latitude: _lat,
-      longitude: _lng,
-      notes: _notesCtrl.text.trim(),
-      date: _dateTime,
-    ));
+    await SightingDb.instance.insert(
+      Sighting(
+        speciesName: _selectedSpecies!.commonName,
+        scientificName: _selectedSpecies!.scientificName.isEmpty
+            ? null
+            : _selectedSpecies!.scientificName,
+        type: _type,
+        photoPath: _photoPath!,
+        latitude: _lat,
+        longitude: _lng,
+        notes: _notesCtrl.text.trim(),
+        date: _dateTime,
+      ),
+    );
 
     if (!mounted) return;
 
-    showMessage(isNewSpecies
-        ? 'New species discovered! +$points points'
-        : 'Sighting saved! +$points points');
+    showMessage(
+      isNewSpecies
+          ? 'New species discovered! +$points points'
+          : 'Sighting saved! +$points points',
+    );
+
     Navigator.of(context).pop(true);
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Log Sighting')),
+      appBar: AppBar(
+        title: const Text('Log Sighting'),
+      ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -146,7 +183,10 @@ class _LogSightingScreenState extends State<LogSightingScreen> {
               decoration: BoxDecoration(
                 color: AppColors.surface,
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: AppColors.secondary, width: 2),
+                border: Border.all(
+                  color: AppColors.secondary,
+                  width: 2,
+                ),
               ),
               clipBehavior: Clip.antiAlias,
               child: _photoPath == null
@@ -154,13 +194,17 @@ class _LogSightingScreenState extends State<LogSightingScreen> {
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Icon(Icons.add_a_photo,
-                              size: 40, color: AppColors.textSecondary),
+                          Icon(
+                            Icons.add_a_photo,
+                            size: 40,
+                            color: AppColors.textSecondary,
+                          ),
                           SizedBox(height: 8),
                           Text(
                             'No photo yet',
                             style: TextStyle(
-                                color: AppColors.textSecondary),
+                              color: AppColors.textSecondary,
+                            ),
                           ),
                         ],
                       ),
@@ -173,6 +217,7 @@ class _LogSightingScreenState extends State<LogSightingScreen> {
                     ),
             ),
           ),
+
           const SizedBox(height: 12),
 
           // Camera and Gallery buttons
@@ -195,11 +240,17 @@ class _LogSightingScreenState extends State<LogSightingScreen> {
               ),
             ],
           ),
+
           const SizedBox(height: 20),
 
-          // Category chips
-          Text('Category', style: Theme.of(context).textTheme.titleLarge),
+          // Category
+          Text(
+            'Category',
+            style: Theme.of(context).textTheme.titleLarge,
+          ),
+
           const SizedBox(height: 8),
+
           Row(
             children: [
               buildChip('Animal', 'animal'),
@@ -207,26 +258,63 @@ class _LogSightingScreenState extends State<LogSightingScreen> {
               buildChip('Plant', 'plant'),
             ],
           ),
+
           const SizedBox(height: 16),
 
-          // Species dropdown
-          // The key makes the dropdown reset when the category changes
+          // Species dropdown with search option
           DropdownButtonFormField<Species>(
-            key: ValueKey(_type),
+            key: ValueKey(
+              '$_type-${_selectedSpecies?.commonName}-$_dropVer',
+            ),
+            initialValue: _selectedSpecies,
             hint: const Text('Select species'),
             isExpanded: true,
-            items: getSpeciesForType().map((Species s) {
-              return DropdownMenuItem<Species>(
-                value: s,
-                child: Text(s.commonName),
-              );
-            }).toList(),
-            onChanged: (Species? value) {
+            items: [
+              ...getSpeciesForType().map(
+                (Species s) => DropdownMenuItem<Species>(
+                  value: s,
+                  child: Text(s.commonName),
+                ),
+              ),
+
+              if (_selectedSpecies != null &&
+                  _selectedSpecies!.id == 0)
+                DropdownMenuItem<Species>(
+                  value: _selectedSpecies,
+                  child: Text(_selectedSpecies!.commonName),
+                ),
+
+              DropdownMenuItem<Species>(
+                value: _other,
+                child: const Text('Other species...'),
+              ),
+            ],
+            onChanged: (Species? value) async {
+              if (value == _other) {
+                final picked = await showSpeciesSearch(
+                  context,
+                  _type,
+                );
+
+                if (!mounted) return;
+
+                setState(() {
+                  if (picked != null) {
+                    _selectedSpecies = picked;
+                  }
+
+                  _dropVer++;
+                });
+
+                return;
+              }
+
               setState(() {
                 _selectedSpecies = value;
               });
             },
           ),
+
           const SizedBox(height: 16),
 
           // Location and date
@@ -235,29 +323,39 @@ class _LogSightingScreenState extends State<LogSightingScreen> {
             child: Column(
               children: [
                 ListTile(
-                  leading:
-                      const Icon(Icons.location_on, color: AppColors.primary),
+                  leading: const Icon(
+                    Icons.location_on,
+                    color: AppColors.primary,
+                  ),
                   title: const Text('Location'),
-                  subtitle: Text(_locating
-                      ? 'Getting location...'
-                      : _lat == null
-                          ? 'Location unavailable'
-                          : '${_lat!.toStringAsFixed(5)}, ${_lng!.toStringAsFixed(5)}'),
+                  subtitle: Text(
+                    _locating
+                        ? 'Getting location...'
+                        : _lat == null
+                            ? 'Location unavailable'
+                            : '${_lat!.toStringAsFixed(5)}, '
+                                '${_lng!.toStringAsFixed(5)}',
+                  ),
                   trailing: IconButton(
                     icon: const Icon(Icons.refresh),
                     onPressed: _locating ? null : _fetchLocation,
                   ),
                 ),
+
                 const Divider(height: 1),
+
                 ListTile(
-                  leading:
-                      const Icon(Icons.access_time, color: AppColors.primary),
+                  leading: const Icon(
+                    Icons.access_time,
+                    color: AppColors.primary,
+                  ),
                   title: const Text('Date and time'),
                   subtitle: Text(getDateText()),
                 ),
               ],
             ),
           ),
+
           const SizedBox(height: 16),
 
           // Notes
@@ -269,6 +367,7 @@ class _LogSightingScreenState extends State<LogSightingScreen> {
               alignLabelWithHint: true,
             ),
           ),
+
           const SizedBox(height: 24),
 
           // Save button
@@ -276,7 +375,9 @@ class _LogSightingScreenState extends State<LogSightingScreen> {
             width: double.infinity,
             child: ElevatedButton(
               onPressed: _saving ? null : _save,
-              child: Text(_saving ? 'Saving...' : 'Save Sighting'),
+              child: Text(
+                _saving ? 'Saving...' : 'Save Sighting',
+              ),
             ),
           ),
         ],
@@ -284,9 +385,10 @@ class _LogSightingScreenState extends State<LogSightingScreen> {
     );
   }
 
-  // One category chip
+  // Category chip
   Widget buildChip(String label, String value) {
     final bool selected = _type == value;
+
     return ChoiceChip(
       label: Text(label),
       selected: selected,
@@ -298,7 +400,8 @@ class _LogSightingScreenState extends State<LogSightingScreen> {
       onSelected: (bool isSelected) {
         setState(() {
           _type = value;
-          _selectedSpecies = null; // old choice no longer matches
+          _selectedSpecies = null;
+          _dropVer++;
         });
       },
     );

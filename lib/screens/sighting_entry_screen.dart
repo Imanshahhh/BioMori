@@ -1,4 +1,3 @@
-
 import 'dart:io';
 import 'package:material_ui/material_ui.dart';
 import '../data/sighting.dart';
@@ -12,7 +11,8 @@ class SightingEntryScreen extends StatefulWidget {
   const SightingEntryScreen({super.key, required this.sighting});
 
   @override
-  State<SightingEntryScreen> createState() => _SightingEntryScreenState();
+  State<SightingEntryScreen> createState() =>
+      _SightingEntryScreenState();
 }
 
 class _SightingEntryScreenState extends State<SightingEntryScreen> {
@@ -80,6 +80,7 @@ class _SightingEntryScreenState extends State<SightingEntryScreen> {
     final updated = Sighting(
       id: _s.id,
       speciesName: _s.speciesName,
+      scientificName: _s.scientificName,
       type: _s.type,
       photoPath: _s.photoPath,
       latitude: _s.latitude,
@@ -105,7 +106,9 @@ class _SightingEntryScreenState extends State<SightingEntryScreen> {
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, result) {
-        if (!didPop) Navigator.of(context).pop(_changed);
+        if (!didPop) {
+          Navigator.of(context).pop(_changed);
+        }
       },
       child: Scaffold(
         appBar: AppBar(
@@ -151,16 +154,24 @@ class _SightingEntryScreenState extends State<SightingEntryScreen> {
                 ),
               ),
             ),
+
             const SizedBox(height: 16),
 
             // Species name and category
-            Text(_s.speciesName, style: text.headlineMedium),
+            Text(
+              _s.speciesName,
+              style: text.headlineMedium,
+            ),
+
             const SizedBox(height: 8),
+
             Align(
               alignment: Alignment.centerLeft,
               child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 5,
+                ),
                 decoration: BoxDecoration(
                   color: AppColors.secondary,
                   borderRadius: BorderRadius.circular(20),
@@ -175,6 +186,7 @@ class _SightingEntryScreenState extends State<SightingEntryScreen> {
                 ),
               ),
             ),
+
             const SizedBox(height: 8),
 
             // Date
@@ -189,7 +201,8 @@ class _SightingEntryScreenState extends State<SightingEntryScreen> {
               title: Text(
                 _s.latitude == null
                     ? 'Location unavailable'
-                    : '${_s.latitude!.toStringAsFixed(5)}, ${_s.longitude!.toStringAsFixed(5)}',
+                    : '${_s.latitude!.toStringAsFixed(5)}, '
+                      '${_s.longitude!.toStringAsFixed(5)}',
               ),
             ),
 
