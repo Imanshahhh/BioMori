@@ -30,8 +30,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Future<void> _init() async {
-    final s = await SessionService.current();
-    final stats = await PointsService.load();
+    Session? s;
+    HomeStats? stats;
+
+    try {
+      s = await SessionService.current();
+    } catch (e) {
+      debugPrint('Session load failed: $e');
+    }
+
+    try {
+      stats = await PointsService.load();
+    } catch (e) {
+      debugPrint('Stats load failed: $e');
+    }
 
     if (!mounted) return;
 
@@ -181,6 +193,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
 
     final stats = _stats!;
+
     final int points = stats.points;
     final int animals = stats.animals;
     final int plants = stats.plants;
@@ -188,6 +201,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final int found = stats.speciesFound;
 
     final green = Theme.of(context).colorScheme.primary;
+
     final initial = _name.isEmpty
         ? '?'
         : _name[0].toUpperCase();
@@ -294,6 +308,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
           const SizedBox(height: 20),
 
+          // My Sightings - refresh profile when returning.
           Card(
             child: ListTile(
               leading: Icon(
@@ -302,13 +317,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
               title: const Text('My Sightings'),
               trailing: const Icon(Icons.chevron_right),
-              onTap: () {
-                Navigator.of(context).push(
+              onTap: () async {
+                await Navigator.of(context).push(
                   MaterialPageRoute(
-                    builder: (_) =>
-                        const MySightingsScreen(),
+                    builder: (_) => const MySightingsScreen(),
                   ),
                 );
+
+                if (!mounted) return;
+
+                await _init();
               },
             ),
           ),

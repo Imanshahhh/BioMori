@@ -1,47 +1,10 @@
+import 'dart:io';
 import 'package:material_ui/material_ui.dart';
+import '../data/sighting.dart';
+import '../data/sighting_db.dart';
+import '../utils/date_text.dart';
+import 'sighting_entry_screen.dart';
 
-const Color _errorRed = Color(0xFFB3261E);
-const Color _grey = Color(0xFF5F6B63);
-
-// One sample sighting (UI only, kept in memory)
-class SampleSighting {
-  final String name;
-  final String type;
-  final String date;
-  String notes;
-
-  SampleSighting(this.name, this.type, this.date, this.notes);
-}
-
-// Shared delete confirmation. Returns true if the user taps Delete.
-Future<bool> showDeleteDialog(BuildContext context, String name) async {
-  final result = await showDialog<bool>(
-    context: context,
-    builder: (dialogContext) {
-      return AlertDialog(
-        title: const Text('Delete sighting?'),
-        content: Text('Your $name sighting will be removed. '
-            'This cannot be undone.'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Cancel'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('Delete',
-                style: TextStyle(color: _errorRed)),
-          ),
-        ],
-      );
-    },
-  );
-  return result == true;
-}
-
-// ---------------------------------------------------------------
-// My Sightings (list)
-// ---------------------------------------------------------------
 class MySightingsScreen extends StatefulWidget {
   const MySightingsScreen({super.key});
 
@@ -50,205 +13,116 @@ class MySightingsScreen extends StatefulWidget {
 }
 
 class _MySightingsScreenState extends State<MySightingsScreen> {
-  final List<SampleSighting> _sightings = [
-    SampleSighting('Long-tailed Macaque', 'Animal', '12 Dec 2026',
-        'Seen near the park entrance'),
-    SampleSighting('Oriental Magpie-Robin', 'Animal', '14 Dec 2026',
-        'Singing on a fence'),
-    SampleSighting('Hibiscus', 'Plant', '15 Dec 2026',
-        'Red flowers beside the path'),
-    SampleSighting('Common Myna', 'Animal', '18 Dec 2026',
-        'Group of three near the cafe'),
-  ];
+  late Future<List<Sighting>> _future = SightingDb.instance.getAll();
 
-  void _showMessage(String text) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(text)),
+  void _reload() => setState(() => _future = SightingDb.instance.getAll());
+
+  // Pencil: opens the entry screen (edit notes, delete)
+  Future<void> _open(Sighting s) async {
+    final changed = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(builder: (_) => SightingEntryScreen(sighting: s)),
     );
+    if (changed == true) _reload();
   }
 
-  Future<void> _openEdit(SampleSighting sighting) async {
-    final result = await Navigator.of(context).push<Map<String, String>>(
-      MaterialPageRoute(
-        builder: (_) => EditSightingScreen(sighting: sighting),
+  // Bin: confirm, then delete
+  Future<void> _delete(Sighting s) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Delete sighting?'),
+        content: Text('Remove your ${s.speciesName} sighting? This cannot be undone.'),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Cancel')),
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('Delete')),
+        ],
       ),
     );
-    if (result == null || !mounted) return;
-
-    if (result['action'] == 'save') {
-      setState(() {
-        sighting.notes = result['notes'] ?? '';
-      });
-      _showMessage('Changes saved');
-    } else if (result['action'] == 'delete') {
-      setState(() {
-        _sightings.remove(sighting);
-      });
-      _showMessage('Sighting deleted');
-    }
+    if (ok != true) return;
+    await SightingDb.instance.delete(s.id!);
+    if (!mounted) return;
+    _reload();
   }
 
-  Future<void> _delete(SampleSighting sighting) async {
-    final confirmed = await showDeleteDialog(context, sighting.name);
-    if (confirmed && mounted) {
-      setState(() {
-        _sightings.remove(sighting);
-      });
-      _showMessage('Sighting deleted');
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
+  Widget _thumb(Sighting s) {
     final green = Theme.of(context).colorScheme.primary;
-
-    return Scaffold(
-      appBar: AppBar(title: const Text('My Sightings')),
-      body: _sightings.isEmpty
-          ? const Center(
-              child: Text(
-                'No sightings yet.\nLog your first one from Home!',
-                textAlign: TextAlign.center,
-                style: TextStyle(color: _grey, fontSize: 16),
-              ),
-            )
-          : ListView.builder(
-              padding: const EdgeInsets.all(16),
-              itemCount: _sightings.length,
-              itemBuilder: (context, index) {
-                final s = _sightings[index];
-                return Card(
-                  margin: const EdgeInsets.only(bottom: 12),
-                  child: ListTile(
-                    isThreeLine: true,
-                    leading: CircleAvatar(
-                      backgroundColor: green,
-                      child: Icon(
-                        s.type == 'Animal' ? Icons.pets : Icons.local_florist,
-                        color: Colors.white,
-                      ),
-                    ),
-                    title: Text(s.name,
-                        style:
-                            const TextStyle(fontWeight: FontWeight.w700)),
-                    subtitle: Text('${s.date}\n${s.notes}'),
-                    trailing: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        IconButton(
-                          icon: Icon(Icons.edit, color: green),
-                          tooltip: 'Edit',
-                          onPressed: () => _openEdit(s),
-                        ),
-                        IconButton(
-                          icon: const Icon(Icons.delete, color: _errorRed),
-                          tooltip: 'Delete',
-                          onPressed: () => _delete(s),
-                        ),
-                      ],
-                    ),
-                  ),
-                );
-              },
-            ),
+    final fallback = CircleAvatar(
+      radius: 22,
+      backgroundColor: green,
+      child: Icon(s.type == 'plant' ? Icons.eco : Icons.pets,
+          color: Colors.white),
+    );
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(22),
+      child: Image.file(
+        File(s.photoPath),
+        width: 44,
+        height: 44,
+        fit: BoxFit.cover,
+        errorBuilder: (c, e, st) => fallback,
+      ),
     );
   }
-}
-
-// ---------------------------------------------------------------
-// Edit Sighting
-// ---------------------------------------------------------------
-class EditSightingScreen extends StatefulWidget {
-  final SampleSighting sighting;
-
-  const EditSightingScreen({super.key, required this.sighting});
-
-  @override
-  State<EditSightingScreen> createState() => _EditSightingScreenState();
-}
-
-class _EditSightingScreenState extends State<EditSightingScreen> {
-  late final TextEditingController _notesController;
-
-  @override
-  void initState() {
-    super.initState();
-    _notesController = TextEditingController(text: widget.sighting.notes);
-  }
-
-  @override
-  void dispose() {
-    _notesController.dispose();
-    super.dispose();
-  }
-
-  Future<void> _confirmDelete() async {
-    final confirmed =
-        await showDeleteDialog(context, widget.sighting.name);
-    if (confirmed && mounted) {
-      Navigator.of(context).pop({'action': 'delete'});
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Edit sighting')),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          children: [
-            TextFormField(
-              initialValue: widget.sighting.name,
-              readOnly: true,
-              decoration: const InputDecoration(
-                labelText: 'Species',
-                prefixIcon: Icon(Icons.eco),
-              ),
-            ),
-            const SizedBox(height: 16),
-            TextFormField(
-              initialValue: widget.sighting.date,
-              readOnly: true,
-              decoration: const InputDecoration(
-                labelText: 'Date',
-                prefixIcon: Icon(Icons.calendar_today),
-              ),
-            ),
-            const SizedBox(height: 16),
-            TextField(
-              controller: _notesController,
-              maxLines: 4,
-              decoration: const InputDecoration(
-                labelText: 'Notes',
-                alignLabelWithHint: true,
-              ),
-            ),
-            const SizedBox(height: 24),
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                onPressed: () {
-                  Navigator.of(context).pop({
-                    'action': 'save',
-                    'notes': _notesController.text.trim(),
-                  });
-                },
-                child: const Text('Save changes'),
-              ),
-            ),
-            const SizedBox(height: 12),
-            SizedBox(
-              width: double.infinity,
-              child: OutlinedButton.icon(
-                onPressed: _confirmDelete,
-                icon: const Icon(Icons.delete, color: _errorRed),
-                label: const Text('Delete sighting',
-                    style: TextStyle(color: _errorRed)),
-              ),
-            ),
-          ],
-        ),
+      appBar: AppBar(title: const Text('My Sightings')),
+      body: FutureBuilder<List<Sighting>>(
+        future: _future,
+        builder: (context, snap) {
+          if (snap.hasError) {
+            return const Center(child: Text('Could not load your sightings'));
+          }
+          if (!snap.hasData) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          final items = snap.data!;
+          if (items.isEmpty) {
+            return const Center(
+                child: Text('No sightings yet. Log your first one!'));
+          }
+          return ListView.builder(
+            padding: const EdgeInsets.all(16),
+            itemCount: items.length,
+            itemBuilder: (_, i) {
+              final s = items[i];
+              return Card(
+                margin: const EdgeInsets.only(bottom: 12),
+                child: ListTile(
+                  leading: _thumb(s),
+                  title: Text(s.speciesName,
+                      style: const TextStyle(fontWeight: FontWeight.w700)),
+                  subtitle: Text(
+                    '${formatDate(s.date.toLocal())}'
+                    '${s.notes.isEmpty ? '' : '\n${s.notes}'}',
+                    maxLines: 3,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  isThreeLine: s.notes.isNotEmpty,
+                  onTap: () => _open(s),
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      IconButton(
+                        icon: const Icon(Icons.edit),
+                        onPressed: () => _open(s),
+                      ),
+                      IconButton(
+                        icon: const Icon(Icons.delete, color: Color(0xFFB3261E)),
+                        onPressed: () => _delete(s),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            },
+          );
+        },
       ),
     );
   }
