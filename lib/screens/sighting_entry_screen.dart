@@ -1,3 +1,4 @@
+
 import 'dart:io';
 import 'package:material_ui/material_ui.dart';
 import '../data/sighting.dart';
@@ -85,6 +86,7 @@ class _SightingEntryScreenState extends State<SightingEntryScreen> {
       photoPath: _s.photoPath,
       latitude: _s.latitude,
       longitude: _s.longitude,
+      place: _s.place,
       notes: notesCtrl.text.trim(),
       date: _s.date,
     );
@@ -201,9 +203,14 @@ class _SightingEntryScreenState extends State<SightingEntryScreen> {
               title: Text(
                 _s.latitude == null
                     ? 'Location unavailable'
-                    : '${_s.latitude!.toStringAsFixed(5)}, '
-                      '${_s.longitude!.toStringAsFixed(5)}',
+                    : _s.place ??
+                        '${_s.latitude!.toStringAsFixed(5)}, ${_s.longitude!.toStringAsFixed(5)}',
               ),
+              subtitle: (_s.latitude != null && _s.place != null)
+                  ? Text(
+                      '${_s.latitude!.toStringAsFixed(5)}, ${_s.longitude!.toStringAsFixed(5)}',
+                    )
+                  : null,
             ),
 
             // Notes

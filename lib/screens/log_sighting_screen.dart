@@ -5,6 +5,7 @@ import '../data/sighting.dart';
 import '../data/sighting_db.dart';
 import '../services/device_service.dart';
 import '../services/points_service.dart';
+import '../services/place_service.dart';
 import 'species_search_sheet.dart';
 import '../species.dart';
 import '../theme.dart';
@@ -30,6 +31,7 @@ class _LogSightingScreenState extends State<LogSightingScreen> {
   String? _photoPath;
   double? _lat;
   double? _lng;
+  String? _place;
   bool _locating = false;
   bool _saving = false;
 
@@ -46,7 +48,10 @@ class _LogSightingScreenState extends State<LogSightingScreen> {
   }
 
   Future<void> _fetchLocation() async {
-    setState(() => _locating = true);
+    setState(() {
+      _locating = true;
+      _place = null;
+    });
 
     final pos = await DeviceService.instance.getCurrentLocation();
 
@@ -57,6 +62,15 @@ class _LogSightingScreenState extends State<LogSightingScreen> {
       _lng = pos?.longitude;
       _locating = false;
     });
+
+    if (pos != null) {
+      final name = await PlaceService.instance
+          .nameFor(pos.latitude, pos.longitude);
+
+      if (!mounted) return;
+
+      setState(() => _place = name);
+    }
   }
 
   Future<void> _pickPhoto(bool fromCamera) async {
@@ -151,6 +165,7 @@ class _LogSightingScreenState extends State<LogSightingScreen> {
         photoPath: _photoPath!,
         latitude: _lat,
         longitude: _lng,
+        place: _place,
         notes: _notesCtrl.text.trim(),
         date: _dateTime,
       ),
@@ -333,7 +348,8 @@ class _LogSightingScreenState extends State<LogSightingScreen> {
                         ? 'Getting location...'
                         : _lat == null
                             ? 'Location unavailable'
-                            : '${_lat!.toStringAsFixed(5)}, '
+                            : '${_place == null ? '' : '$_place\n'}'
+                                '${_lat!.toStringAsFixed(5)}, '
                                 '${_lng!.toStringAsFixed(5)}',
                   ),
                   trailing: IconButton(

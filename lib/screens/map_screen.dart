@@ -34,6 +34,7 @@ class _MapScreenState extends State<MapScreen> {
 
   Future<void> _load() async {
     List<Sighting> data = [];
+
     try {
       data = await SightingDb.instance.getAll();
     } catch (e) {
@@ -74,6 +75,7 @@ class _MapScreenState extends State<MapScreen> {
   // Zoom to show all points, or centre on a single one
   void _fit(List<LatLng> pts) {
     final distinct = pts.toSet().toList();
+
     if (distinct.isEmpty) return;
 
     if (distinct.length == 1) {
@@ -105,6 +107,15 @@ class _MapScreenState extends State<MapScreen> {
 
     setState(() => _me = p);
     _controller.move(p, 15);
+  }
+
+  // Zoom in or out
+  void _zoomBy(double delta) {
+    final cam = _controller.camera;
+    _controller.move(
+      cam.center,
+      (cam.zoom + delta).clamp(3.0, 18.0),
+    );
   }
 
   Future<void> _openEntry(Sighting s) async {
@@ -197,7 +208,6 @@ class _MapScreenState extends State<MapScreen> {
                     point: _pointOf(s),
                     width: 52,
                     height: 52,
-                    // Pin tip sits on the location
                     alignment: Alignment.topCenter,
                     child: GestureDetector(
                       onTap: () => setState(() => _selectedId = s.id),
@@ -237,14 +247,30 @@ class _MapScreenState extends State<MapScreen> {
           ],
         ),
 
-        // My location button
+        // Map controls: location, zoom in and zoom out
         Positioned(
           right: 12,
           top: 12,
-          child: FloatingActionButton.small(
-            heroTag: null,
-            onPressed: _goToMe,
-            child: const Icon(Icons.my_location),
+          child: Column(
+            children: [
+              FloatingActionButton.small(
+                heroTag: null,
+                onPressed: _goToMe,
+                child: const Icon(Icons.my_location),
+              ),
+              const SizedBox(height: 8),
+              FloatingActionButton.small(
+                heroTag: null,
+                onPressed: () => _zoomBy(1),
+                child: const Icon(Icons.add),
+              ),
+              const SizedBox(height: 8),
+              FloatingActionButton.small(
+                heroTag: null,
+                onPressed: () => _zoomBy(-1),
+                child: const Icon(Icons.remove),
+              ),
+            ],
           ),
         ),
 

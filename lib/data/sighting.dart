@@ -1,3 +1,4 @@
+
 class Sighting {
   final int? id;
   final String speciesName;
@@ -6,6 +7,7 @@ class Sighting {
   final String photoPath;
   final double? latitude;
   final double? longitude;
+  final String? place;
   final String notes;
   final DateTime date;
 
@@ -17,6 +19,7 @@ class Sighting {
     required this.photoPath,
     this.latitude,
     this.longitude,
+    this.place,
     this.notes = '',
     required this.date,
   });
@@ -29,6 +32,7 @@ class Sighting {
         'photoPath': photoPath,
         'latitude': latitude,
         'longitude': longitude,
+        'place': place,
         'notes': notes,
         'date': date.toIso8601String(),
       };
@@ -41,6 +45,7 @@ class Sighting {
         photoPath: m['photoPath'] as String,
         latitude: m['latitude'] as double?,
         longitude: m['longitude'] as double?,
+        place: m['place'] as String?,
         notes: (m['notes'] as String?) ?? '',
         date: DateTime.parse(m['date'] as String),
       );
