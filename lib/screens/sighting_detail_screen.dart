@@ -79,14 +79,15 @@ class _SightingDetailScreenState extends State<SightingDetailScreen> {
                   species.commonName,
                   style: Theme.of(context).textTheme.headlineMedium,
                 ),
-                Text(
-                  species.scientificName,
-                  style: const TextStyle(
-                    fontSize: 15,
-                    fontStyle: FontStyle.italic,
-                    color: AppColors.textSecondary,
+                if (species.scientificName.isNotEmpty)
+                  Text(
+                    species.scientificName,
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontStyle: FontStyle.italic,
+                      color: AppColors.textSecondary,
+                    ),
                   ),
-                ),
                 const SizedBox(height: 12),
 
                 // Chips: category and conservation status
@@ -95,7 +96,8 @@ class _SightingDetailScreenState extends State<SightingDetailScreen> {
                   runSpacing: 8,
                   children: [
                     buildTag(species.category, AppColors.secondary),
-                    if (species.conservationStatus != 'To be verified')
+                    if (species.conservationStatus != 'To be verified' &&
+                        species.id != 0)
                       buildTag(
                         species.conservationStatus,
                         const Color(0xFFEFE3D6),
@@ -105,69 +107,75 @@ class _SightingDetailScreenState extends State<SightingDetailScreen> {
                 const SizedBox(height: 20),
 
                 // About
-                Text(
-                  'About',
-                  style: Theme.of(context).textTheme.titleLarge,
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  species.description,
-                  style: Theme.of(context).textTheme.bodyMedium,
-                ),
-                const SizedBox(height: 16),
+                if (species.description.isNotEmpty) ...[
+                  Text(
+                    'About',
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    species.description,
+                    style: Theme.of(context).textTheme.bodyMedium,
+                  ),
+                  const SizedBox(height: 16),
+                ],
 
                 // Habitat
-                Text(
-                  'Habitat',
-                  style: Theme.of(context).textTheme.titleLarge,
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  species.habitat,
-                  style: Theme.of(context).textTheme.bodyMedium,
-                ),
-                const SizedBox(height: 16),
+                if (species.habitat.isNotEmpty) ...[
+                  Text(
+                    'Habitat',
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    species.habitat,
+                    style: Theme.of(context).textTheme.bodyMedium,
+                  ),
+                  const SizedBox(height: 16),
+                ],
 
                 // Did you know?
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: AppColors.secondary,
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Icon(
-                        Icons.lightbulb_outline,
-                        color: AppColors.textMain,
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Text(
-                              'Did you know?',
-                              style: TextStyle(
-                                fontWeight: FontWeight.w800,
-                                color: AppColors.textMain,
-                              ),
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              species.fact,
-                              style: const TextStyle(
-                                color: AppColors.textMain,
-                              ),
-                            ),
-                          ],
+                if (species.fact.isNotEmpty) ...[
+                  Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: AppColors.secondary,
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Icon(
+                          Icons.lightbulb_outline,
+                          color: AppColors.textMain,
                         ),
-                      ),
-                    ],
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Text(
+                                'Did you know?',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w800,
+                                  color: AppColors.textMain,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                species.fact,
+                                style: const TextStyle(
+                                  color: AppColors.textMain,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-                const SizedBox(height: 20),
+                  const SizedBox(height: 20),
+                ],
 
                 // Your sighting
                 Text(

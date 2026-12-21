@@ -1,3 +1,4 @@
+
 import 'package:material_ui/material_ui.dart';
 import '../data/sighting.dart';
 import '../data/sighting_db.dart';
@@ -21,7 +22,7 @@ class _CollectionScreenState extends State<CollectionScreen> {
   @override
   void initState() {
     super.initState();
-    _loadSightings(); // same idea as _refreshJournals in Lab 5
+    _loadSightings();
   }
 
   @override
@@ -49,7 +50,7 @@ class _CollectionScreenState extends State<CollectionScreen> {
     return false;
   }
 
-  // Returns only the species that match the search and the selected chip
+  // Returns only the seed species matching the search and category
   List<Species> getFilteredSpecies() {
     List<Species> result = [];
     for (Species s in Species.samples) {
@@ -64,6 +65,39 @@ class _CollectionScreenState extends State<CollectionScreen> {
     return result;
   }
 
+  // Species logged from iNaturalist (not in the 20 seed species).
+  // Built from sightings, newest first, and filtered like the main grid.
+  List<Species> getOtherSpecies() {
+    final seedNames = Species.samples.map((e) => e.commonName).toSet();
+    final Map<String, Species> found = {};
+
+    for (final Sighting s in _sightings) {
+      if (seedNames.contains(s.speciesName)) continue;
+      if (found.containsKey(s.speciesName)) continue;
+
+      found[s.speciesName] = Species(
+        0,
+        s.speciesName,
+        s.scientificName ?? '',
+        s.type == 'plant' ? 'Plant' : 'Animal',
+        '',
+        '',
+        '',
+        '',
+        'Not Evaluated',
+      );
+    }
+
+    return found.values.where((sp) {
+      final matchCategory =
+          _selectedCategory == 'All' || sp.category == _selectedCategory;
+      final matchSearch =
+          sp.commonName.toLowerCase().contains(_searchText.toLowerCase());
+      return matchCategory && matchSearch;
+    }).toList();
+  }
+
+  // Counts only discovered seed species
   int countDiscovered() {
     int count = 0;
     for (Species s in Species.samples) {
@@ -77,6 +111,7 @@ class _CollectionScreenState extends State<CollectionScreen> {
   @override
   Widget build(BuildContext context) {
     final List<Species> filtered = getFilteredSpecies();
+    final List<Species> others = getOtherSpecies();
     final int discovered = countDiscovered();
     final int total = Species.samples.length;
 
@@ -112,7 +147,7 @@ class _CollectionScreenState extends State<CollectionScreen> {
           ),
           const SizedBox(height: 16),
 
-          // Collection progress
+          // Collection progress (seed species only)
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -140,21 +175,54 @@ class _CollectionScreenState extends State<CollectionScreen> {
           ),
           const SizedBox(height: 8),
 
-          // Species grid
+          // Seed species and other discoveries
           Expanded(
-            child: filtered.isEmpty
-                ? const Center(child: Text('No species found'))
-                : GridView.builder(
+            child: CustomScrollView(
+              slivers: [
+                if (filtered.isEmpty)
+                  const SliverToBoxAdapter(
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(vertical: 24),
+                      child: Center(child: Text('No species found')),
+                    ),
+                  )
+                else
+                  SliverGrid(
                     gridDelegate:
                         const SliverGridDelegateWithFixedCrossAxisCount(
                       crossAxisCount: 2,
                       childAspectRatio: 0.95,
                     ),
-                    itemCount: filtered.length,
-                    itemBuilder: (BuildContext context, int index) {
-                      return buildSpeciesCard(filtered[index]);
-                    },
+                    delegate: SliverChildBuilderDelegate(
+                      (context, index) => buildSpeciesCard(filtered[index]),
+                      childCount: filtered.length,
+                    ),
                   ),
+
+                if (others.isNotEmpty) ...[
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: const EdgeInsets.only(top: 16, bottom: 8),
+                      child: Text(
+                        'Other discoveries (${others.length})',
+                        style: Theme.of(context).textTheme.titleLarge,
+                      ),
+                    ),
+                  ),
+                  SliverGrid(
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 2,
+                      childAspectRatio: 0.95,
+                    ),
+                    delegate: SliverChildBuilderDelegate(
+                      (context, index) => buildSpeciesCard(others[index]),
+                      childCount: others.length,
+                    ),
+                  ),
+                ],
+              ],
+            ),
           ),
         ],
       ),
@@ -164,6 +232,7 @@ class _CollectionScreenState extends State<CollectionScreen> {
   // One filter chip
   Widget buildChip(String name) {
     final bool selected = _selectedCategory == name;
+
     return ChoiceChip(
       label: Text(name),
       selected: selected,
@@ -185,7 +254,6 @@ class _CollectionScreenState extends State<CollectionScreen> {
     if (isDiscovered(species)) {
       return GestureDetector(
         onTap: () {
-          // Open the detail screen for this species
           Navigator.of(context).push(
             MaterialPageRoute(
               builder: (_) => SightingDetailScreen(species: species),
