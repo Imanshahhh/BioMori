@@ -1,33 +1,15 @@
+
+import 'package:flutter_map/flutter_map.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
+import '../data/sighting.dart';
+import '../data/sighting_db.dart';
+import '../services/device_service.dart';
 import '../theme.dart';
+import '../utils/date_text.dart';
+import 'sighting_entry_screen.dart';
 
-// Sample sightings for the demo map (no database, no GPS)
-const List<String> mapNames = [
-  'Smooth-coated Otter',
-  'Common Myna',
-  'Rain Tree',
-  'Asian Water Monitor',
-  'Hibiscus',
-];
-const List<String> mapTypes = ['Animal', 'Animal', 'Plant', 'Animal', 'Plant'];
-const List<String> mapDates = [
-  '10 Dec 2026',
-  '9 Dec 2026',
-  '9 Dec 2026',
-  '8 Dec 2026',
-  '7 Dec 2026',
-];
-const List<String> mapPlaces = [
-  'Lake gardens',
-  'City park',
-  'Botanical garden',
-  'Riverbank',
-  'Neighbourhood garden',
-];
-
-// Where each pin sits on the map panel (0.0 = left/top, 1.0 = right/bottom)
-const List<double> pinX = [0.20, 0.72, 0.42, 0.82, 0.28];
-const List<double> pinY = [0.25, 0.30, 0.62, 0.78, 0.82];
+const LatLng _kualaLumpur = LatLng(3.1390, 101.6869);
 
 class MapScreen extends StatefulWidget {
   const MapScreen({super.key});
@@ -37,26 +19,110 @@ class MapScreen extends StatefulWidget {
 }
 
 class _MapScreenState extends State<MapScreen> {
+  final MapController _controller = MapController();
+  List<Sighting> _all = [];
   String _selectedCategory = 'All';
-  int _selectedIndex = 0; // which pin is selected
+  int? _selectedId;
+  LatLng? _me;
+  bool _loading = true;
 
-  // Is this pin shown with the current filter?
-  bool isVisible(int index) {
-    return _selectedCategory == 'All' || mapTypes[index] == _selectedCategory;
+  @override
+  void initState() {
+    super.initState();
+    _load();
   }
 
-  // Finds the first pin that matches the filter
-  int firstVisibleIndex() {
-    for (int i = 0; i < mapNames.length; i++) {
-      if (isVisible(i)) {
-        return i;
-      }
+  Future<void> _load() async {
+    List<Sighting> data = [];
+    try {
+      data = await SightingDb.instance.getAll();
+    } catch (e) {
+      debugPrint('Map load failed: $e');
     }
-    return 0;
+
+    if (!mounted) return;
+
+    setState(() {
+      _all = data;
+      _loading = false;
+    });
+  }
+
+  // Sightings that have a location and match the filter
+  List<Sighting> get _visible => _all
+      .where((s) =>
+          s.latitude != null &&
+          s.longitude != null &&
+          (_selectedCategory == 'All' ||
+              s.type == _selectedCategory.toLowerCase()))
+      .toList();
+
+  // The selected sighting, or the newest visible one
+  Sighting? get _selected {
+    final v = _visible;
+    if (v.isEmpty) return null;
+
+    for (final s in v) {
+      if (s.id == _selectedId) return s;
+    }
+
+    return v.first;
+  }
+
+  LatLng _pointOf(Sighting s) => LatLng(s.latitude!, s.longitude!);
+
+  // Zoom to show all points, or centre on a single one
+  void _fit(List<LatLng> pts) {
+    final distinct = pts.toSet().toList();
+    if (distinct.isEmpty) return;
+
+    if (distinct.length == 1) {
+      _controller.move(distinct.first, 15);
+      return;
+    }
+
+    _controller.fitCamera(
+      CameraFit.bounds(
+        bounds: LatLngBounds.fromPoints(distinct),
+        padding: const EdgeInsets.all(56),
+      ),
+    );
+  }
+
+  Future<void> _goToMe() async {
+    final pos = await DeviceService.instance.getCurrentLocation();
+
+    if (!mounted) return;
+
+    if (pos == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Location unavailable')),
+      );
+      return;
+    }
+
+    final p = LatLng(pos.latitude, pos.longitude);
+
+    setState(() => _me = p);
+    _controller.move(p, 15);
+  }
+
+  Future<void> _openEntry(Sighting s) async {
+    final changed = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (_) => SightingEntryScreen(sighting: s),
+      ),
+    );
+
+    if (changed == true) _load();
   }
 
   @override
   Widget build(BuildContext context) {
+    if (_loading) {
+      return const Center(child: CircularProgressIndicator());
+    }
+
     return Column(
       children: [
         // Filter chips
@@ -73,98 +139,20 @@ class _MapScreenState extends State<MapScreen> {
           ),
         ),
 
-        // Map panel (placeholder)
+        // Real map panel
         Expanded(
           child: Container(
             margin: const EdgeInsets.symmetric(horizontal: 16),
             decoration: BoxDecoration(
               color: const Color(0xFFDDE7D6),
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: AppColors.secondary, width: 2),
+              border: Border.all(
+                color: AppColors.secondary,
+                width: 2,
+              ),
             ),
             clipBehavior: Clip.antiAlias,
-            child: LayoutBuilder(
-              builder: (BuildContext context, BoxConstraints constraints) {
-                final double w = constraints.maxWidth;
-                final double h = constraints.maxHeight;
-
-                // Everything is drawn on top of each other in this list
-                List<Widget> layers = [
-                  // Two "roads"
-                  Positioned(
-                    left: 0,
-                    right: 0,
-                    top: h * 0.45,
-                    height: 14,
-                    child: Container(color: const Color(0x99FFFFFF)),
-                  ),
-                  Positioned(
-                    top: 0,
-                    bottom: 0,
-                    left: w * 0.55,
-                    width: 14,
-                    child: Container(color: const Color(0x99FFFFFF)),
-                  ),
-                  // Label
-                  const Positioned(
-                    top: 8,
-                    right: 12,
-                    child: Text(
-                      'Map preview',
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: AppColors.textSecondary,
-                      ),
-                    ),
-                  ),
-                  // Current location (blue dot)
-                  Positioned(
-                    left: w * 0.5 - 10,
-                    top: h * 0.5 - 10,
-                    child: Container(
-                      width: 20,
-                      height: 20,
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF2F80ED),
-                        shape: BoxShape.circle,
-                        border: Border.all(color: Colors.white, width: 3),
-                      ),
-                    ),
-                  ),
-                ];
-
-                // Add one pin for each visible sighting
-                for (int i = 0; i < mapNames.length; i++) {
-                  if (!isVisible(i)) {
-                    continue;
-                  }
-                  final bool selected = i == _selectedIndex;
-                  final double size = selected ? 52 : 40;
-                  layers.add(
-                    Positioned(
-                      left: w * pinX[i] - size / 2,
-                      top: h * pinY[i] - size,
-                      child: GestureDetector(
-                        onTap: () {
-                          setState(() {
-                            _selectedIndex = i;
-                          });
-                        },
-                        child: Icon(
-                          Icons.location_on,
-                          size: size,
-                          color: mapTypes[i] == 'Animal'
-                              ? AppColors.primary
-                              : AppColors.accent,
-                        ),
-                      ),
-                    ),
-                  );
-                }
-
-                return Stack(children: layers);
-              },
-            ),
+            child: buildMap(),
           ),
         ),
 
@@ -174,9 +162,115 @@ class _MapScreenState extends State<MapScreen> {
     );
   }
 
+  Widget buildMap() {
+    final visible = _visible;
+    final distinct = visible.map(_pointOf).toSet().toList();
+    final selected = _selected;
+
+    return Stack(
+      children: [
+        FlutterMap(
+          mapController: _controller,
+          options: MapOptions(
+            initialCenter:
+                distinct.length == 1 ? distinct.first : _kualaLumpur,
+            initialZoom: distinct.length == 1 ? 15 : 11,
+            initialCameraFit: distinct.length >= 2
+                ? CameraFit.bounds(
+                    bounds: LatLngBounds.fromPoints(distinct),
+                    padding: const EdgeInsets.all(56),
+                  )
+                : null,
+          ),
+          children: [
+            TileLayer(
+              urlTemplate:
+                  'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+              // Use your real package id from android/app/build.gradle
+              userAgentPackageName: 'com.example.biomori',
+            ),
+
+            MarkerLayer(
+              markers: [
+                for (final s in visible)
+                  Marker(
+                    point: _pointOf(s),
+                    width: 52,
+                    height: 52,
+                    // Pin tip sits on the location
+                    alignment: Alignment.topCenter,
+                    child: GestureDetector(
+                      onTap: () => setState(() => _selectedId = s.id),
+                      child: Icon(
+                        Icons.location_on,
+                        size: s.id == selected?.id ? 52 : 40,
+                        color: s.type == 'animal'
+                            ? AppColors.primary
+                            : AppColors.accent,
+                      ),
+                    ),
+                  ),
+
+                if (_me != null)
+                  Marker(
+                    point: _me!,
+                    width: 20,
+                    height: 20,
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF2F80ED),
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: Colors.white,
+                          width: 3,
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+
+            // OpenStreetMap attribution
+            SimpleAttributionLayer.singleLink(
+              text: 'OpenStreetMap contributors',
+            ),
+          ],
+        ),
+
+        // My location button
+        Positioned(
+          right: 12,
+          top: 12,
+          child: FloatingActionButton.small(
+            heroTag: null,
+            onPressed: _goToMe,
+            child: const Icon(Icons.my_location),
+          ),
+        ),
+
+        // Empty state
+        if (visible.isEmpty)
+          Center(
+            child: Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Text(
+                  _all.isEmpty
+                      ? 'No sightings on the map yet.\nLog one to see it here.'
+                      : 'No sightings with a location for this filter.',
+                  textAlign: TextAlign.center,
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+
   // One filter chip
   Widget buildChip(String name) {
     final bool selected = _selectedCategory == name;
+
     return ChoiceChip(
       label: Text(name),
       selected: selected,
@@ -188,15 +282,28 @@ class _MapScreenState extends State<MapScreen> {
       onSelected: (bool value) {
         setState(() {
           _selectedCategory = name;
-          _selectedIndex = firstVisibleIndex(); // keep a valid selection
+          _selectedId = null;
         });
+
+        _fit(_visible.map(_pointOf).toList());
       },
     );
   }
 
   // Card at the bottom with details of the selected pin
   Widget buildPreviewCard() {
-    final int i = _selectedIndex;
+    final s = _selected;
+
+    if (s == null) {
+      return const Card(
+        margin: EdgeInsets.all(16),
+        child: Padding(
+          padding: EdgeInsets.all(16),
+          child: Text('Tap a pin to see a sighting here.'),
+        ),
+      );
+    }
+
     return Card(
       margin: const EdgeInsets.all(16),
       child: Padding(
@@ -210,7 +317,7 @@ class _MapScreenState extends State<MapScreen> {
                 CircleAvatar(
                   backgroundColor: AppColors.secondary,
                   child: Icon(
-                    mapTypes[i] == 'Animal' ? Icons.pets : Icons.eco,
+                    s.type == 'animal' ? Icons.pets : Icons.eco,
                     color: AppColors.textMain,
                   ),
                 ),
@@ -220,14 +327,14 @@ class _MapScreenState extends State<MapScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        mapNames[i],
+                        s.speciesName,
                         style: const TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
                       Text(
-                        '${mapDates[i]} - ${mapPlaces[i]}',
+                        formatDate(s.date.toLocal()),
                         style: Theme.of(context).textTheme.bodySmall,
                       ),
                     ],
@@ -239,11 +346,7 @@ class _MapScreenState extends State<MapScreen> {
             SizedBox(
               width: double.infinity,
               child: ElevatedButton(
-                onPressed: () {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Detail screen coming soon')),
-                  );
-                },
+                onPressed: () => _openEntry(s),
                 child: const Text('View details'),
               ),
             ),
