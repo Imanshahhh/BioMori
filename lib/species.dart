@@ -168,5 +168,41 @@ class Species {
         'Riverbanks and gardens',
         'Bamboo is a type of grass.',
         'Not Evaluated'),
+
+        Species(21, 'Malayan Tapir', 'Tapirus indicus', 'Animal',
+        'assets/images/tapir.jpg',
+        'A black and white animal with a long, bendy snout.',
+        'Tropical rainforests',
+        'Baby tapirs are born brown with white stripes and spots.',
+        'Endangered', 'Rare'),
+
+    Species(22, 'Sunda Pangolin', 'Manis javanica', 'Animal',
+        'assets/images/pangolin.jpg',
+        'A shy animal covered in scales that curls into a ball when scared.',
+        'Forests, plantations and forest edges',
+        'It is the only mammal covered in scales.',
+        'Critically Endangered', 'Rare'),
+
+    Species(23, 'Rhinoceros Hornbill', 'Buceros rhinoceros', 'Animal',
+        'assets/images/hornbill.jpg',
+        'A large black bird with a bright orange horn on its beak.',
+        'Lowland and hill rainforests',
+        'The female stays sealed inside a tree hole while the male brings food.',
+        'Vulnerable', 'Rare'),
+
+    Species(24, 'Bornean Orangutan', 'Pongo pygmaeus', 'Animal',
+        'assets/images/orangutan.jpg',
+        'A big red-haired ape that spends most of its life in the trees.',
+        'Rainforests and peat swamp forests in Borneo',
+        'Orangutan means "person of the forest" in Malay.',
+        'Critically Endangered', 'Rare'),
+
+    Species(25, 'Rajah Pitcher Plant', 'Nepenthes rajah', 'Plant',
+        'assets/images/rajah_pitcher.jpg',
+        'A giant pitcher plant with jug-shaped cups that trap insects.',
+        'Mountain forests of Sabah, Borneo',
+        'It grows only on Mount Kinabalu and nearby Mount Tambuyukon.',
+        'Endangered', 'Rare'),
+        
   ];
 }
