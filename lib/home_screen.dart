@@ -268,7 +268,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  '$collected / $totalSpecies species discovered',
+                  '$collected / $totalSpecies local species discovered',
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
                 const SizedBox(height: 12),

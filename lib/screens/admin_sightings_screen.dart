@@ -88,7 +88,7 @@ class _AdminSightingsScreenState extends State<AdminSightingsScreen> {
       Sighting(
         id: s.id,
         speciesName: name,
-        scientificName: s.scientificName,
+        scientificName: name == s.speciesName ? s.scientificName : null,
         type: type,
         photoPath: s.photoPath,
         latitude: s.latitude,

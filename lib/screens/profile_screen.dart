@@ -35,6 +35,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final user = AuthService.current;
     HomeStats? stats;
     List<BadgeInfo> badges = [];
+
     if (user != null && !user.isAdmin) {
       try {
         stats = await PointsService.load();
@@ -43,7 +44,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
         debugPrint('Profile load failed: $e');
       }
     }
+
     if (!mounted) return;
+
     setState(() {
       _user = user;
       _stats = stats;
@@ -60,16 +63,22 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Future<void> _logout() async {
     await AuthService.logout();
     if (!mounted) return;
+
     setState(() {
       _user = null;
       _stats = null;
       _badges = [];
     });
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Logged out successfully')),
+    );
   }
 
   String _joinedText(String iso) {
     final d = DateTime.tryParse(iso);
     if (d == null) return '';
+
     const m = [
       'Jan',
       'Feb',
@@ -84,11 +93,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
       'Nov',
       'Dec',
     ];
+
     return '${m[d.month - 1]} ${d.year}';
   }
 
   void _editName() {
     final controller = TextEditingController(text: _user?.displayName ?? '');
+
     showDialog(
       context: context,
       builder: (dialogContext) {
@@ -106,11 +117,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
             TextButton(
               onPressed: () async {
                 final newName = controller.text.trim();
+
                 if (newName.isNotEmpty) {
                   await AuthService.updateDisplayName(newName);
                   if (!mounted) return;
+
                   setState(() => _user = AuthService.current);
                 }
+
                 if (!dialogContext.mounted) return;
                 Navigator.of(dialogContext).pop();
               },
@@ -148,6 +162,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   Widget buildBadge(IconData icon, String label, bool earned) {
     final green = Theme.of(context).colorScheme.primary;
+
     return SizedBox(
       width: 92,
       child: Column(
@@ -179,10 +194,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (_loading) {
       return const Center(child: CircularProgressIndicator());
     }
+
     final user = _user;
+
     if (user == null) {
       return LoginScreen(onLogin: _login);
     }
+
     if (user.isAdmin) {
       return AdminDashboardScreen(onLogout: _logout);
     }
@@ -294,7 +312,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
               trailing: const Icon(Icons.chevron_right),
               onTap: () async {
                 await Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => const MySightingsScreen()),
+                  MaterialPageRoute(
+                    builder: (_) => const MySightingsScreen(),
+                  ),
                 );
                 _init();
               },

@@ -51,6 +51,9 @@ class _LoginScreenState extends State<LoginScreen> {
       return;
     }
     setState(() => _busy = false);
+    ScaffoldMessenger.of(context).showSnackBar(
+    const SnackBar(content: Text('Login successful!')),
+    );
     widget.onLogin(AuthService.current!);
   }
 
