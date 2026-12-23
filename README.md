@@ -1,154 +1,184 @@
-# BioMori 🌿
+<div align="center">
 
-A Flutter mobile app for wildlife and tree spotting, built for **ISB26603 Mobile and Ubiquitous Computing** (SDG 15: Life on Land).
+# 🌿 BioMori
+
+**A Flutter app for spotting and recording wildlife and plants**
+
+![Flutter](https://img.shields.io/badge/Flutter-3.50.2-02569B?logo=flutter&logoColor=white)
+![Dart](https://img.shields.io/badge/Dart-0175C2?logo=dart&logoColor=white)
+![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)
+![SDG 15](https://img.shields.io/badge/SDG%2015-Life%20on%20Land-56C02B)
+
+ISB26603 Mobile and Ubiquitous Computing · Universiti Kuala Lumpur
+
+[Features](#-features) · [Getting Started](#-getting-started) · [Database](#️-database) · [Troubleshooting](#-troubleshooting)
+
+</div>
+
+---
+
+## 📖 About
+
+BioMori helps users discover, record and learn about local wildlife and plants. It supports **SDG 15: Life on Land** by building awareness of biodiversity.
 
 ## ✨ Features
 
-- 📸 **Log sightings** — Capture photos using your camera or gallery.
-- 📍 **GPS & location** — Automatically record coordinates and place names using OpenStreetMap.
-- 🌳 **Species collection** — Discover 26 Malaysian species, plus additional species through iNaturalist search.
-- 🏆 **Points & badges** — Earn points with rarity multipliers and unlock 7 badges.
-- 🗺️ **Sightings map** — View your recorded sightings on an interactive map.
-- 💾 **Offline storage** — Sighting data is stored locally using SQLite.
+### 👤 User
+- 🔐 Register, log in, log out and edit your display name
+- 📸 Log sightings with a camera or gallery photo
+- 📍 Record GPS coordinates and place names
+- ✏️ View, edit and delete your sightings
+- 🌳 Collect 26 Malaysian species, or search for more on iNaturalist
+- 🗺️ View sightings on an interactive map
 
-> **Note:** The login screen is a prototype and does not provide actual authentication.
+### 🛠️ Admin
+- 📊 View totals for users, sightings and species
+- 📋 View, update and delete all sightings
+- 🗺️ See every recorded location on one map
 
-## 🛠️ Tech Stack
+## 🏆 Points & Badges
 
-| Technology | Purpose |s
+| Sighting | Base points |
 |---|---|
-| Flutter & Dart | Mobile application |
-| SQLite | Local database |
-| iNaturalist API | Species search |
+| New species | 50 |
+| Repeat species | 5 |
+
+Rarity multipliers: **Common ×1**, **Uncommon ×2**, **Rare ×4**
+
+**9 badges:** First sighting, 5 species, Collector, Plant lover, Rare find, Guardian, Explorer, Nature Enthusiast and Biodiversity Explorer.
+
+## 🧰 Tech Stack
+
+| Technology | Purpose |
+|---|---|
+| Flutter & Dart | Mobile app development |
+| sqflite (SQLite) | Local database |
+| cryptography | Password hashing (PBKDF2) |
+| shared_preferences | Remembering the logged-in user |
+| image_picker | Camera and gallery photos |
+| geolocator | GPS coordinates |
+| flutter_map | Interactive map |
+| http | API requests |
 | OpenStreetMap | Map tiles and place names |
-| flutter_map | Interactive sightings map |
-| GPS | Location tracking |
+| iNaturalist API | Species search |
 
 ## 📁 Project Structure
 
 ```text
-lib/
-├── data/          # Sighting model and SQLite helper (database version 3)
-├── services/      # Device, species search, place name, points, badges and session
-├── screens/       # Application screens
-├── utils/         # Shared helpers (date formatting)
-└── species.dart   # Seed species with conservation status and local rarity
-
-assets/            # Images and other assets
-android/           # Android platform configuration
-pubspec.yaml       # Dependencies and project configuration
+BioMori/
+├── android/             # Android configuration
+├── assets/              # Images and other assets
+├── ios/                 # iOS configuration
+├── lib/
+│   ├── data/            # User and sighting models, SQLite helper
+│   ├── screens/         # Application screens
+│   ├── services/        # Auth, device, species, place, points and badges
+│   ├── utils/           # Date formatting
+│   ├── home_screen.dart # Home tab
+│   ├── main_screen.dart # Bottom navigation
+│   ├── main.dart        # App entry point
+│   ├── species.dart     # Built-in species data
+│   └── theme.dart       # Colours and styling
+├── test/                # Tests
+├── pubspec.yaml         # Dependencies
+└── README.md
 ```
 
-## 📋 Prerequisites
+## 🗄️ Database
 
-- Windows 10/11
-- [Git](https://git-scm.com/)
-- [Flutter SDK](https://docs.flutter.dev/get-started/install/windows)
-- [Android Studio](https://developer.android.com/studio/)
-- [VS Code](https://code.visualstudio.com/) with the Flutter extension (optional)
+| Table | Stores |
+|---|---|
+| `users` | Username, display name, salt, password hash, role |
+| `sightings` | Species, type, photo path, location, notes, date |
 
-**Flutter version used by the team:** `3.50.2 (stable)`
-
-> Install Flutter and the Android SDK in folders without spaces or `&` in the path (e.g. `C:\src\flutter`). Special characters in PATH can cause problems with `flutter.bat`.
+One user can have many sightings (`sightings.userId` → `users.id`).
 
 ## 🚀 Getting Started
 
-### 1. Clone the repository
+### Prerequisites
+
+- Windows 10/11
+- [Git](https://git-scm.com/)
+- [Flutter SDK](https://docs.flutter.dev/get-started/install/windows) (team version: `3.50.2 stable`)
+- [Android Studio](https://developer.android.com/studio/)
+- [VS Code](https://code.visualstudio.com/) with the Flutter extension (optional)
+
+> [!TIP]
+> Install Flutter and the Android SDK in paths without spaces or `&`, such as `C:\src\flutter`.
+
+### Installation
 
 ```bash
 git clone <repo-url>
 cd BioMori
-```
-
-### 2. Install dependencies
-
-```bash
 flutter pub get
 ```
 
-### 3. Set up Android SDK
+### Android SDK Setup
 
-In Android Studio, open **SDK Manager** and install:
-
-- A recent Android SDK platform
-- Android SDK Command-line Tools (latest)
-- Android SDK Platform-Tools and Build-Tools
-
-Accept Android licenses:
+In Android Studio's **SDK Manager**, install a recent SDK platform, Command-line Tools, Platform-Tools and Build-Tools. Then run:
 
 ```bash
 flutter doctor --android-licenses
-```
-
-Check your setup:
-
-```bash
 flutter doctor
 ```
 
-The **Android toolchain** should be ready. Chrome and Visual Studio warnings can be ignored if you are only targeting Android.
-
-### 4. Run the application
+### Run
 
 ```bash
 flutter run
 ```
 
-If multiple devices are connected:
+For multiple devices:
 
 ```bash
 flutter devices
 flutter run -d <device-id>
 ```
 
+## 🔑 Demo Admin Account
+
+| Username | Password |
+|---|---|
+| `admin` | `Admin@12345` |
+
+> [!NOTE]
+> For demonstration only. Accounts are stored on the device with salted, hashed passwords. There is no server-side authentication.
+
 ## 📱 Testing
 
-### Physical Android device (recommended)
+**Physical device (recommended):** enable Developer options and USB debugging, connect your phone, then run `flutter devices`.
 
-1. Enable Developer options.
-2. Enable USB debugging.
-3. Connect your phone via USB.
-4. Confirm the device appears using `flutter devices`.
+**Emulator:** create a Pixel 8 in **Device Manager**, then run `flutter run`.
+- Camera: set to `VirtualScene` or `Webcam0` in advanced settings
+- Location: set coordinates under `...` → **Location**
 
-### Android Emulator
+## 🌐 Offline Usage
 
-1. Open Android Studio's **Device Manager**.
-2. Create a **Pixel 8** emulator.
-3. Start the emulator and run `flutter run`.
-
-Additional emulator settings:
-
-- **Camera:** Set the front/back camera to `VirtualScene` or `Webcam0` in the AVD's advanced settings.
-- **Location:** Open the emulator's `...` panel, select **Location**, and set simulated GPS coordinates.
-
-## 🌐 Internet & Offline Usage
-
-BioMori uses internet connectivity for:
-
-- OpenStreetMap map tiles.
-- iNaturalist species search.
-- OpenStreetMap place-name lookup.
-
-**Logging sightings and accessing locally stored data work offline.**
+| Works offline | Needs internet |
+|---|---|
+| Accounts and login | Map tiles |
+| Logging and managing sightings | iNaturalist search |
+| Points and badges | Place-name lookup |
 
 ## 👥 Team Workflow
 
-- Always run `git pull` before starting work.
-- Communicate changes to `pubspec.yaml` to avoid dependency conflicts.
-- Do not commit machine-specific files such as `local.properties`, `build/`, `.dart_tool/` or `.idea/`.
-- Use feature branches and pull requests instead of committing directly to `main`.
+- Run `git pull` before starting work
+- Tell the team about `pubspec.yaml` changes
+- Don't commit `local.properties`, `build/`, `.dart_tool/` or `.idea/`
+- Use feature branches and pull requests, not direct commits to `main`
 
 ## 🔧 Troubleshooting
 
 | Problem | Solution |
 |---|---|
-| `flutter` prints NET help text or "Unable to find git" | Check PATH for `&` or other special characters. Remove them and reopen the terminal. |
-| `Unable to locate Android SDK` | Run `flutter config --android-sdk "<your SDK path>"`. |
-| `flutter emulators` shows nothing | Start the emulator through Android Studio's Device Manager. |
-| Emulator stays black | Try `-gpu angle_indirect` or `-gpu swiftshader_indirect`. |
-| Build errors after pulling changes | Run `flutter clean`, then `flutter pub get`. |
+| `flutter` shows NET help or "Unable to find git" | Remove `&` and other special characters from PATH, then reopen the terminal |
+| `Unable to locate Android SDK` | Run `flutter config --android-sdk "<sdk-path>"` |
+| No emulators listed | Start one from Device Manager |
+| Black emulator screen | Try `-gpu angle_indirect` or `-gpu swiftshader_indirect` |
+| Build errors after pulling | Run `flutter clean`, then `flutter pub get` |
 
-## 📚 Data Credits
+## 📚 Credits
 
-- Map data: [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
-- Species information: [iNaturalist](https://www.inaturalist.org/).
+- Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)
+- Species information from [iNaturalist](https://www.inaturalist.org/)
