@@ -1,8 +1,10 @@
+
 import 'package:material_ui/material_ui.dart';
 import 'my_sightings_screens.dart';
 import 'login_screen.dart';
 import '../services/points_service.dart';
 import '../services/session_service.dart';
+import '../services/badge_service.dart';
 import '../species.dart';
 
 const Color _sage = Color(0xFFA8BFA3);
@@ -22,6 +24,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   String _username = 'explorer';
   String _joined = '';
   HomeStats? _stats;
+  List<BadgeInfo> _badges = [];
 
   @override
   void initState() {
@@ -32,6 +35,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Future<void> _init() async {
     Session? s;
     HomeStats? stats;
+    List<BadgeInfo> badges = [];
 
     try {
       s = await SessionService.current();
@@ -41,6 +45,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
     try {
       stats = await PointsService.load();
+      badges = await BadgeService.load();
     } catch (e) {
       debugPrint('Stats load failed: $e');
     }
@@ -56,6 +61,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       }
 
       _stats = stats;
+      _badges = badges;
       _loading = false;
     });
   }
@@ -152,7 +158,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
   ) {
     final green = Theme.of(context).colorScheme.primary;
 
-    return Expanded(
+    return SizedBox(
+      width: 92,
       child: Column(
         children: [
           CircleAvatar(
@@ -192,7 +199,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       return LoginScreen(onLogin: _login);
     }
 
-    final stats = _stats!;
+    final stats = _stats ?? HomeStats(0, 0, 0, 0, []);
 
     final int points = stats.points;
     final int animals = stats.animals;
@@ -276,9 +283,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
           const SizedBox(height: 20),
 
-          const Text(
-            'Badges',
-            style: TextStyle(
+          Text(
+            'Badges  ${_badges.where((b) => b.earned).length} / ${_badges.length}',
+            style: const TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w800,
             ),
@@ -286,23 +293,27 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
           const SizedBox(height: 12),
 
-          Row(
+          Wrap(
+            spacing: 8,
+            runSpacing: 16,
             children: [
-              buildBadge(
-                Icons.camera_alt,
-                'First sighting',
-                found >= 1,
-              ),
-              buildBadge(
-                Icons.emoji_nature,
-                '5 species',
-                found >= 5,
-              ),
-              buildBadge(
-                Icons.local_florist,
-                'Plant lover',
-                plants >= 3,
-              ),
+              for (final b in _badges)
+                GestureDetector(
+                  onTap: () => ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(
+                        b.earned
+                            ? '${b.label}: earned!'
+                            : '${b.label}: ${b.hint}',
+                      ),
+                    ),
+                  ),
+                  child: buildBadge(
+                    b.icon,
+                    b.label,
+                    b.earned,
+                  ),
+                ),
             ],
           ),
 
