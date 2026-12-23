@@ -51,17 +51,39 @@ class _CollectionScreenState extends State<CollectionScreen> {
   }
 
   // Returns only the seed species matching the search and category
+  // Discovered species appear first, newest discovery first.
   List<Species> getFilteredSpecies() {
     List<Species> result = [];
+
     for (Species s in Species.samples) {
       bool matchCategory =
           _selectedCategory == 'All' || s.category == _selectedCategory;
       bool matchSearch =
           s.commonName.toLowerCase().contains(_searchText.toLowerCase());
+
       if (matchCategory && matchSearch) {
         result.add(s);
       }
     }
+
+    // Discovered species first (newest find first), then the locked ones
+    final Map<String, int> rank = {};
+
+    for (int i = 0; i < _sightings.length; i++) {
+      rank.putIfAbsent(_sightings[i].speciesName, () => i);
+    }
+
+    result.sort((a, b) {
+      final ra = rank[a.commonName];
+      final rb = rank[b.commonName];
+
+      if (ra != null && rb != null) return ra.compareTo(rb);
+      if (ra != null) return -1;
+      if (rb != null) return 1;
+
+      return a.id.compareTo(b.id);
+    });
+
     return result;
   }
 
@@ -133,6 +155,7 @@ class _CollectionScreenState extends State<CollectionScreen> {
               prefixIcon: Icon(Icons.search),
             ),
           ),
+
           const SizedBox(height: 12),
 
           // Category chips
@@ -145,6 +168,7 @@ class _CollectionScreenState extends State<CollectionScreen> {
               buildChip('Plant'),
             ],
           ),
+
           const SizedBox(height: 16),
 
           // Collection progress (seed species only)
@@ -165,7 +189,9 @@ class _CollectionScreenState extends State<CollectionScreen> {
               ),
             ],
           ),
+
           const SizedBox(height: 8),
+
           LinearProgressIndicator(
             value: discovered / total,
             minHeight: 10,
@@ -173,6 +199,7 @@ class _CollectionScreenState extends State<CollectionScreen> {
             backgroundColor: AppColors.secondary,
             borderRadius: BorderRadius.circular(8),
           ),
+
           const SizedBox(height: 8),
 
           // Seed species and other discoveries
@@ -209,6 +236,7 @@ class _CollectionScreenState extends State<CollectionScreen> {
                       ),
                     ),
                   ),
+
                   SliverGrid(
                     gridDelegate:
                         const SliverGridDelegateWithFixedCrossAxisCount(

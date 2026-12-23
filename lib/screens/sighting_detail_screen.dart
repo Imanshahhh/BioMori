@@ -1,4 +1,5 @@
 
+import '../utils/date_text.dart';
 import 'dart:io';
 import 'package:material_ui/material_ui.dart';
 import '../data/sighting.dart';
@@ -44,19 +45,6 @@ class _SightingDetailScreenState extends State<SightingDetailScreen> {
       _mySightings = mine;
       _isLoading = false;
     });
-  }
-
-  String getDateText(DateTime d) {
-    List<String> months = [
-      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
-    ];
-
-    int hour12 = d.hour % 12 == 0 ? 12 : d.hour % 12;
-    String minute = d.minute.toString().padLeft(2, '0');
-    String ampm = d.hour >= 12 ? 'PM' : 'AM';
-
-    return '${d.day} ${months[d.month - 1]} ${d.year}, $hour12:$minute $ampm';
   }
 
   @override
@@ -282,7 +270,7 @@ class _SightingDetailScreenState extends State<SightingDetailScreen> {
                       const Icon(Icons.image_not_supported),
                 ),
               ),
-              title: Text(getDateText(s.date)),
+              title: Text(formatDate(s.date)),
               subtitle: Text(
                 s.notes.isEmpty ? 'No notes' : s.notes,
                 maxLines: 1,
@@ -323,7 +311,7 @@ class _SightingDetailScreenState extends State<SightingDetailScreen> {
               Icons.access_time,
               color: AppColors.primary,
             ),
-            title: Text(getDateText(latest.date)),
+            title: Text(formatDate(latest.date)),
           ),
           const Divider(height: 1),
           ListTile(

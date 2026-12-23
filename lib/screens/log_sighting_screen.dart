@@ -1,4 +1,5 @@
 
+import '../utils/date_text.dart';
 import 'dart:io';
 import 'package:material_ui/material_ui.dart';
 import '../data/sighting.dart';
@@ -32,6 +33,7 @@ class _LogSightingScreenState extends State<LogSightingScreen> {
   double? _lat;
   double? _lng;
   String? _place;
+  String? _locError;
   bool _locating = false;
   bool _saving = false;
 
@@ -60,6 +62,7 @@ class _LogSightingScreenState extends State<LogSightingScreen> {
     setState(() {
       _lat = pos?.latitude;
       _lng = pos?.longitude;
+      _locError = DeviceService.instance.lastLocationError;
       _locating = false;
     });
 
@@ -74,12 +77,22 @@ class _LogSightingScreenState extends State<LogSightingScreen> {
   }
 
   Future<void> _pickPhoto(bool fromCamera) async {
-    final path =
-        await DeviceService.instance.pickPhoto(fromCamera: fromCamera);
+    try {
+      final path =
+          await DeviceService.instance.pickPhoto(fromCamera: fromCamera);
 
-    if (!mounted || path == null) return;
+      if (!mounted || path == null) return;
 
-    setState(() => _photoPath = path);
+      setState(() => _photoPath = path);
+    } catch (e) {
+      if (!mounted) return;
+
+      showMessage(
+        'Could not open the ${fromCamera ? 'camera' : 'gallery'}. '
+        'Check the permission in Settings > Apps > BioMori.',
+        isError: true,
+      );
+    }
   }
 
   // Returns only species belonging to the selected category.
@@ -95,23 +108,6 @@ class _LogSightingScreenState extends State<LogSightingScreen> {
     return result;
   }
 
-  // Formats the date and time.
-  String getDateText() {
-    List<String> months = [
-      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
-    ];
-
-    int hour12 = _dateTime.hour % 12 == 0
-        ? 12
-        : _dateTime.hour % 12;
-
-    String minute = _dateTime.minute.toString().padLeft(2, '0');
-    String ampm = _dateTime.hour >= 12 ? 'PM' : 'AM';
-
-    return '${_dateTime.day} ${months[_dateTime.month - 1]} '
-        '${_dateTime.year}, $hour12:$minute $ampm';
-  }
 
   // Displays success and error messages.
   void showMessage(String text, {bool isError = false}) {
@@ -347,7 +343,7 @@ class _LogSightingScreenState extends State<LogSightingScreen> {
                     _locating
                         ? 'Getting location...'
                         : _lat == null
-                            ? 'Location unavailable'
+                            ? _locError ?? 'Location unavailable'
                             : '${_place == null ? '' : '$_place\n'}'
                                 '${_lat!.toStringAsFixed(5)}, '
                                 '${_lng!.toStringAsFixed(5)}',
@@ -366,7 +362,7 @@ class _LogSightingScreenState extends State<LogSightingScreen> {
                     color: AppColors.primary,
                   ),
                   title: const Text('Date and time'),
-                  subtitle: Text(getDateText()),
+                  subtitle: Text(formatDate(_dateTime)),
                 ),
               ],
             ),
