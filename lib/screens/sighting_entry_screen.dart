@@ -1,4 +1,3 @@
-
 import 'dart:io';
 import 'package:material_ui/material_ui.dart';
 import '../data/sighting.dart';
@@ -44,6 +43,12 @@ class _SightingEntryScreenState extends State<SightingEntryScreen> {
     await SightingDb.instance.delete(_s.id!);
 
     if (!mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Sighting deleted successfully!'),
+      ),
+    );
 
     Navigator.of(context).pop(true);
   }
@@ -99,6 +104,12 @@ class _SightingEntryScreenState extends State<SightingEntryScreen> {
       _s = updated;
       _changed = true;
     });
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Sighting updated successfully!'),
+      ),
+    );
   }
 
   @override

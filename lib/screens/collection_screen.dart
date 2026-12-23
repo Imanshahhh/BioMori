@@ -1,5 +1,6 @@
 
 import 'package:material_ui/material_ui.dart';
+
 import '../data/sighting.dart';
 import '../data/sighting_db.dart';
 import '../species.dart';
@@ -14,7 +15,9 @@ class CollectionScreen extends StatefulWidget {
 }
 
 class _CollectionScreenState extends State<CollectionScreen> {
-  final TextEditingController _searchController = TextEditingController();
+  final TextEditingController _searchController =
+      TextEditingController();
+
   String _searchText = '';
   String _selectedCategory = 'All';
   List<Sighting> _sightings = [];
@@ -31,42 +34,49 @@ class _CollectionScreenState extends State<CollectionScreen> {
     super.dispose();
   }
 
-  // Reads all saved sightings from the database
+  // Reads all saved sightings from the database.
   Future<void> _loadSightings() async {
     final data = await SightingDb.instance.getAll();
+
     if (!mounted) return;
+
     setState(() {
       _sightings = data;
     });
   }
 
-  // A species is discovered if there is a saved sighting with its name
+  // A species is discovered if there is a saved sighting with its name.
   bool isDiscovered(Species species) {
     for (Sighting s in _sightings) {
       if (s.speciesName == species.commonName) {
         return true;
       }
     }
+
     return false;
   }
 
-  // Returns only the seed species matching the search and category
+  // Returns seed species matching the search and category.
   // Discovered species appear first, newest discovery first.
   List<Species> getFilteredSpecies() {
     List<Species> result = [];
 
     for (Species s in Species.samples) {
       bool matchCategory =
-          _selectedCategory == 'All' || s.category == _selectedCategory;
+          _selectedCategory == 'All' ||
+          s.category == _selectedCategory;
+
       bool matchSearch =
-          s.commonName.toLowerCase().contains(_searchText.toLowerCase());
+          s.commonName.toLowerCase().contains(
+                _searchText.toLowerCase(),
+              );
 
       if (matchCategory && matchSearch) {
         result.add(s);
       }
     }
 
-    // Discovered species first (newest find first), then the locked ones
+    // Discovered species first, newest find first.
     final Map<String, int> rank = {};
 
     for (int i = 0; i < _sightings.length; i++) {
@@ -77,7 +87,10 @@ class _CollectionScreenState extends State<CollectionScreen> {
       final ra = rank[a.commonName];
       final rb = rank[b.commonName];
 
-      if (ra != null && rb != null) return ra.compareTo(rb);
+      if (ra != null && rb != null) {
+        return ra.compareTo(rb);
+      }
+
       if (ra != null) return -1;
       if (rb != null) return 1;
 
@@ -90,7 +103,9 @@ class _CollectionScreenState extends State<CollectionScreen> {
   // Species logged from iNaturalist (not in the 20 seed species).
   // Built from sightings, newest first, and filtered like the main grid.
   List<Species> getOtherSpecies() {
-    final seedNames = Species.samples.map((e) => e.commonName).toSet();
+    final seedNames =
+        Species.samples.map((e) => e.commonName).toSet();
+
     final Map<String, Species> found = {};
 
     for (final Sighting s in _sightings) {
@@ -112,21 +127,28 @@ class _CollectionScreenState extends State<CollectionScreen> {
 
     return found.values.where((sp) {
       final matchCategory =
-          _selectedCategory == 'All' || sp.category == _selectedCategory;
+          _selectedCategory == 'All' ||
+          sp.category == _selectedCategory;
+
       final matchSearch =
-          sp.commonName.toLowerCase().contains(_searchText.toLowerCase());
+          sp.commonName.toLowerCase().contains(
+                _searchText.toLowerCase(),
+              );
+
       return matchCategory && matchSearch;
     }).toList();
   }
 
-  // Counts only discovered seed species
+  // Counts only discovered seed species.
   int countDiscovered() {
     int count = 0;
+
     for (Species s in Species.samples) {
       if (isDiscovered(s)) {
         count++;
       }
     }
+
     return count;
   }
 
@@ -134,6 +156,7 @@ class _CollectionScreenState extends State<CollectionScreen> {
   Widget build(BuildContext context) {
     final List<Species> filtered = getFilteredSpecies();
     final List<Species> others = getOtherSpecies();
+
     final int discovered = countDiscovered();
     final int total = Species.samples.length;
 
@@ -142,7 +165,7 @@ class _CollectionScreenState extends State<CollectionScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Search box
+          // Search box.
           TextField(
             controller: _searchController,
             onChanged: (value) {
@@ -158,7 +181,7 @@ class _CollectionScreenState extends State<CollectionScreen> {
 
           const SizedBox(height: 12),
 
-          // Category chips
+          // Category chips.
           Row(
             children: [
               buildChip('All'),
@@ -171,7 +194,7 @@ class _CollectionScreenState extends State<CollectionScreen> {
 
           const SizedBox(height: 16),
 
-          // Collection progress (seed species only)
+          // Collection progress (seed species only).
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -193,7 +216,7 @@ class _CollectionScreenState extends State<CollectionScreen> {
           const SizedBox(height: 8),
 
           LinearProgressIndicator(
-            value: discovered / total,
+            value: total == 0 ? 0 : discovered / total,
             minHeight: 10,
             color: AppColors.primary,
             backgroundColor: AppColors.secondary,
@@ -202,18 +225,48 @@ class _CollectionScreenState extends State<CollectionScreen> {
 
           const SizedBox(height: 8),
 
-          // Seed species and other discoveries
+          // Seed species and other discoveries.
           Expanded(
             child: CustomScrollView(
               slivers: [
-                if (filtered.isEmpty)
-                  const SliverToBoxAdapter(
+                // Empty state only when BOTH lists are empty.
+                if (filtered.isEmpty && others.isEmpty)
+                  SliverToBoxAdapter(
                     child: Padding(
-                      padding: EdgeInsets.symmetric(vertical: 24),
-                      child: Center(child: Text('No species found')),
+                      padding: const EdgeInsets.symmetric(
+                        vertical: 40,
+                      ),
+                      child: Center(
+                        child: Column(
+                          children: [
+                            Icon(
+                              Icons.search_off,
+                              size: 56,
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .secondary,
+                            ),
+                            const SizedBox(height: 12),
+                            Text(
+                              _searchText.isEmpty
+                                  ? 'No species in this category'
+                                  : 'No matching species found',
+                              style: const TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            const SizedBox(height: 6),
+                            const Text(
+                              'Try another search or category.',
+                              textAlign: TextAlign.center,
+                            ),
+                          ],
+                        ),
+                      ),
                     ),
                   )
-                else
+                else if (filtered.isNotEmpty)
                   SliverGrid(
                     gridDelegate:
                         const SliverGridDelegateWithFixedCrossAxisCount(
@@ -221,18 +274,24 @@ class _CollectionScreenState extends State<CollectionScreen> {
                       childAspectRatio: 0.95,
                     ),
                     delegate: SliverChildBuilderDelegate(
-                      (context, index) => buildSpeciesCard(filtered[index]),
+                      (context, index) =>
+                          buildSpeciesCard(filtered[index]),
                       childCount: filtered.length,
                     ),
                   ),
 
+                // Other custom discoveries.
                 if (others.isNotEmpty) ...[
                   SliverToBoxAdapter(
                     child: Padding(
-                      padding: const EdgeInsets.only(top: 16, bottom: 8),
+                      padding: const EdgeInsets.only(
+                        top: 16,
+                        bottom: 8,
+                      ),
                       child: Text(
                         'Other discoveries (${others.length})',
-                        style: Theme.of(context).textTheme.titleLarge,
+                        style:
+                            Theme.of(context).textTheme.titleLarge,
                       ),
                     ),
                   ),
@@ -244,7 +303,8 @@ class _CollectionScreenState extends State<CollectionScreen> {
                       childAspectRatio: 0.95,
                     ),
                     delegate: SliverChildBuilderDelegate(
-                      (context, index) => buildSpeciesCard(others[index]),
+                      (context, index) =>
+                          buildSpeciesCard(others[index]),
                       childCount: others.length,
                     ),
                   ),
@@ -257,7 +317,7 @@ class _CollectionScreenState extends State<CollectionScreen> {
     );
   }
 
-  // One filter chip
+  // One filter chip.
   Widget buildChip(String name) {
     final bool selected = _selectedCategory == name;
 
@@ -277,14 +337,16 @@ class _CollectionScreenState extends State<CollectionScreen> {
     );
   }
 
-  // One card in the grid: discovered or not discovered yet
+  // One card in the grid: discovered or not discovered yet.
   Widget buildSpeciesCard(Species species) {
     if (isDiscovered(species)) {
       return GestureDetector(
         onTap: () {
           Navigator.of(context).push(
             MaterialPageRoute(
-              builder: (_) => SightingDetailScreen(species: species),
+              builder: (_) => SightingDetailScreen(
+                species: species,
+              ),
             ),
           );
         },
@@ -298,7 +360,9 @@ class _CollectionScreenState extends State<CollectionScreen> {
                   radius: 30,
                   backgroundColor: AppColors.secondary,
                   child: Icon(
-                    species.category == 'Animal' ? Icons.pets : Icons.eco,
+                    species.category == 'Animal'
+                        ? Icons.pets
+                        : Icons.eco,
                     size: 30,
                     color: AppColors.textMain,
                   ),
@@ -326,11 +390,13 @@ class _CollectionScreenState extends State<CollectionScreen> {
       );
     }
 
-    // Not discovered yet: greyed out card
+    // Not discovered yet: greyed-out card.
     return GestureDetector(
       onTap: () {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Not discovered yet')),
+          const SnackBar(
+            content: Text('Not discovered yet'),
+          ),
         );
       },
       child: Card(

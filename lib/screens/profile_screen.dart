@@ -242,22 +242,34 @@ class _ProfileScreenState extends State<ProfileScreen> {
             style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: 12),
-          Wrap(
-            spacing: 8,
-            runSpacing: 16,
-            children: [
-              for (final b in _badges)
-                GestureDetector(
-                  onTap: () => ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(b.earned
+          GridView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: _badges.length,
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 3,
+              crossAxisSpacing: 8,
+              mainAxisSpacing: 12,
+              mainAxisExtent: 100,
+            ),
+            itemBuilder: (context, index) {
+              final b = _badges[index];
+
+              return GestureDetector(
+                onTap: () => ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(
+                      b.earned
                           ? '${b.label}: earned!'
-                          : '${b.label}: ${b.hint}'),
+                          : '${b.label}: ${b.hint}',
                     ),
                   ),
+                ),
+                child: Center(
                   child: buildBadge(b.icon, b.label, b.earned),
                 ),
-            ],
+              );
+            },
           ),
           const SizedBox(height: 20),
           Card(

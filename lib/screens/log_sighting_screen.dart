@@ -1,15 +1,17 @@
 
-import '../utils/date_text.dart';
 import 'dart:io';
+
 import 'package:material_ui/material_ui.dart';
+
 import '../data/sighting.dart';
 import '../data/sighting_db.dart';
 import '../services/device_service.dart';
 import '../services/points_service.dart';
 import '../services/place_service.dart';
-import 'species_search_sheet.dart';
 import '../species.dart';
 import '../theme.dart';
+import '../utils/date_text.dart';
+import 'species_search_sheet.dart';
 
 class LogSightingScreen extends StatefulWidget {
   const LogSightingScreen({super.key});
@@ -20,20 +22,33 @@ class LogSightingScreen extends StatefulWidget {
 
 class _LogSightingScreenState extends State<LogSightingScreen> {
   final TextEditingController _notesCtrl = TextEditingController();
+
   final DateTime _dateTime = DateTime.now();
 
-  static final Species _other =
-      Species(0, 'Other species...', '', '', '', '', '', '', '');
+  static final Species _other = Species(
+    0,
+    'Other species...',
+    '',
+    '',
+    '',
+    '',
+    '',
+    '',
+    '',
+  );
 
   int _dropVer = 0;
 
   String _type = 'animal';
   Species? _selectedSpecies;
   String? _photoPath;
+
   double? _lat;
   double? _lng;
+
   String? _place;
   String? _locError;
+
   bool _locating = false;
   bool _saving = false;
 
@@ -49,6 +64,7 @@ class _LogSightingScreenState extends State<LogSightingScreen> {
     super.dispose();
   }
 
+  // Fetches the current location and its place name.
   Future<void> _fetchLocation() async {
     setState(() {
       _locating = true;
@@ -67,23 +83,31 @@ class _LogSightingScreenState extends State<LogSightingScreen> {
     });
 
     if (pos != null) {
-      final name = await PlaceService.instance
-          .nameFor(pos.latitude, pos.longitude);
+      final name = await PlaceService.instance.nameFor(
+        pos.latitude,
+        pos.longitude,
+      );
 
       if (!mounted) return;
 
-      setState(() => _place = name);
+      setState(() {
+        _place = name;
+      });
     }
   }
 
+  // Opens the camera or gallery to select a photo.
   Future<void> _pickPhoto(bool fromCamera) async {
     try {
-      final path =
-          await DeviceService.instance.pickPhoto(fromCamera: fromCamera);
+      final path = await DeviceService.instance.pickPhoto(
+        fromCamera: fromCamera,
+      );
 
       if (!mounted || path == null) return;
 
-      setState(() => _photoPath = path);
+      setState(() {
+        _photoPath = path;
+      });
     } catch (e) {
       if (!mounted) return;
 
@@ -108,7 +132,6 @@ class _LogSightingScreenState extends State<LogSightingScreen> {
     return result;
   }
 
-
   // Displays success and error messages.
   void showMessage(String text, {bool isError = false}) {
     ScaffoldMessenger.of(context).showSnackBar(
@@ -120,18 +143,27 @@ class _LogSightingScreenState extends State<LogSightingScreen> {
     );
   }
 
+  // Saves the sighting and awards points.
   Future<void> _save() async {
     if (_selectedSpecies == null) {
-      showMessage('Please select a species first', isError: true);
+      showMessage(
+        'Please select a species first',
+        isError: true,
+      );
       return;
     }
 
     if (_photoPath == null) {
-      showMessage('Please add a photo', isError: true);
+      showMessage(
+        'Please add a photo',
+        isError: true,
+      );
       return;
     }
 
-    setState(() => _saving = true);
+    setState(() {
+      _saving = true;
+    });
 
     // 50 points for a new species, 5 for an existing species.
     final List<Sighting> existing =
@@ -187,7 +219,7 @@ class _LogSightingScreenState extends State<LogSightingScreen> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          // Photo area
+          // Photo area.
           AspectRatio(
             aspectRatio: 4 / 3,
             child: Container(
@@ -231,7 +263,7 @@ class _LogSightingScreenState extends State<LogSightingScreen> {
 
           const SizedBox(height: 12),
 
-          // Camera and Gallery buttons
+          // Camera and Gallery buttons.
           Row(
             children: [
               Expanded(
@@ -254,7 +286,7 @@ class _LogSightingScreenState extends State<LogSightingScreen> {
 
           const SizedBox(height: 20),
 
-          // Category
+          // Category.
           Text(
             'Category',
             style: Theme.of(context).textTheme.titleLarge,
@@ -272,7 +304,7 @@ class _LogSightingScreenState extends State<LogSightingScreen> {
 
           const SizedBox(height: 16),
 
-          // Species dropdown with search option
+          // Species dropdown with search option.
           DropdownButtonFormField<Species>(
             key: ValueKey(
               '$_type-${_selectedSpecies?.commonName}-$_dropVer',
@@ -328,7 +360,7 @@ class _LogSightingScreenState extends State<LogSightingScreen> {
 
           const SizedBox(height: 16),
 
-          // Location and date
+          // Location and date.
           Card(
             margin: EdgeInsets.zero,
             child: Column(
@@ -370,7 +402,7 @@ class _LogSightingScreenState extends State<LogSightingScreen> {
 
           const SizedBox(height: 16),
 
-          // Notes
+          // Notes.
           TextField(
             controller: _notesCtrl,
             maxLines: 3,
@@ -382,7 +414,7 @@ class _LogSightingScreenState extends State<LogSightingScreen> {
 
           const SizedBox(height: 24),
 
-          // Save button
+          // Save button.
           SizedBox(
             width: double.infinity,
             child: ElevatedButton(
@@ -397,7 +429,7 @@ class _LogSightingScreenState extends State<LogSightingScreen> {
     );
   }
 
-  // Category chip
+  // Category chip.
   Widget buildChip(String label, String value) {
     final bool selected = _type == value;
 
