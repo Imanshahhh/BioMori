@@ -1,4 +1,3 @@
-import '../utils/date_text.dart';
 
 import 'dart:io';
 
@@ -8,8 +7,9 @@ import '../data/sighting.dart';
 import '../data/sighting_db.dart';
 import '../species.dart';
 import '../theme.dart';
-import 'sighting_entry_screen.dart';
+import '../utils/date_text.dart';
 import '../services/points_service.dart';
+import 'sighting_entry_screen.dart';
 
 class SightingDetailScreen extends StatefulWidget {
   final Species species;
@@ -97,7 +97,10 @@ class _SightingDetailScreenState extends State<SightingDetailScreen> {
 
                 // About
                 if (species.description.isNotEmpty) ...[
-                  Text('About', style: Theme.of(context).textTheme.titleLarge),
+                  Text(
+                    'About',
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
                   const SizedBox(height: 4),
                   Text(
                     species.description,
@@ -212,7 +215,9 @@ class _SightingDetailScreenState extends State<SightingDetailScreen> {
                       appBar: AppBar(),
                       body: Center(
                         child: InteractiveViewer(
-                          child: Image.file(File(_mySightings.first.photoPath)),
+                          child: Image.file(
+                            File(_mySightings.first.photoPath),
+                          ),
                         ),
                       ),
                     ),
@@ -305,28 +310,52 @@ class _SightingDetailScreenState extends State<SightingDetailScreen> {
       child: Column(
         children: [
           ListTile(
-            leading: const Icon(Icons.access_time, color: AppColors.primary),
+            leading: const Icon(
+              Icons.access_time,
+              color: AppColors.primary,
+            ),
             title: Text(formatDate(latest.date)),
           ),
           const Divider(height: 1),
           ListTile(
-            leading: const Icon(Icons.location_on, color: AppColors.primary),
+            leading: const Icon(
+              Icons.location_on,
+              color: AppColors.primary,
+            ),
             title: Text(
               latest.latitude == null || latest.longitude == null
                   ? 'No location saved'
-                  : '${latest.latitude!.toStringAsFixed(5)}, ${latest.longitude!.toStringAsFixed(5)}',
+                  : latest.place ??
+                      '${latest.latitude!.toStringAsFixed(5)}, ${latest.longitude!.toStringAsFixed(5)}',
+            ),
+            subtitle: latest.latitude != null &&
+                    latest.longitude != null &&
+                    latest.place != null
+                ? Text(
+                    '${latest.latitude!.toStringAsFixed(5)}, ${latest.longitude!.toStringAsFixed(5)}',
+                  )
+                : null,
+          ),
+          const Divider(height: 1),
+          ListTile(
+            leading: const Icon(
+              Icons.notes,
+              color: AppColors.primary,
+            ),
+            title: Text(
+              latest.notes.isEmpty ? 'No notes' : latest.notes,
             ),
           ),
           const Divider(height: 1),
           ListTile(
-            leading: const Icon(Icons.notes, color: AppColors.primary),
-            title: Text(latest.notes.isEmpty ? 'No notes' : latest.notes),
-          ),
-          const Divider(height: 1),
-          ListTile(
-            leading: const Icon(Icons.emoji_events, color: AppColors.accent),
+            leading: const Icon(
+              Icons.emoji_events,
+              color: AppColors.accent,
+            ),
             title: const Text('Points earned'),
-            subtitle: Text(count == 1 ? 'Seen 1 time' : 'Seen $count times'),
+            subtitle: Text(
+              count == 1 ? 'Seen 1 time' : 'Seen $count times',
+            ),
             trailing: Text(
               '+$points',
               style: const TextStyle(
