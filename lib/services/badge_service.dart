@@ -1,5 +1,5 @@
-
 import 'package:material_ui/material_ui.dart';
+
 import '../data/sighting_db.dart';
 import '../species.dart';
 
@@ -71,12 +71,7 @@ class BadgeService {
         Icons.local_florist,
         plants.length >= 3,
       ),
-      BadgeInfo(
-        'Rare find',
-        'Spot a rare species',
-        Icons.diamond,
-        rare,
-      ),
+      BadgeInfo('Rare find', 'Spot a rare species', Icons.diamond, rare),
       BadgeInfo(
         'Guardian',
         'Spot a critically endangered species',

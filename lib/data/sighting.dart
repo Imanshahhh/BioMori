@@ -26,30 +26,30 @@ class Sighting {
   });
 
   Map<String, dynamic> toMap() => {
-        'id': id,
-        'userId': userId,
-        'speciesName': speciesName,
-        'scientificName': scientificName,
-        'type': type,
-        'photoPath': photoPath,
-        'latitude': latitude,
-        'longitude': longitude,
-        'place': place,
-        'notes': notes,
-        'date': date.toIso8601String(),
-      };
+    'id': id,
+    'userId': userId,
+    'speciesName': speciesName,
+    'scientificName': scientificName,
+    'type': type,
+    'photoPath': photoPath,
+    'latitude': latitude,
+    'longitude': longitude,
+    'place': place,
+    'notes': notes,
+    'date': date.toIso8601String(),
+  };
 
   factory Sighting.fromMap(Map<String, dynamic> m) => Sighting(
-        id: m['id'] as int?,
-        userId: m['userId'] as int?,
-        speciesName: m['speciesName'] as String,
-        scientificName: m['scientificName'] as String?,
-        type: m['type'] as String,
-        photoPath: m['photoPath'] as String,
-        latitude: m['latitude'] as double?,
-        longitude: m['longitude'] as double?,
-        place: m['place'] as String?,
-        notes: (m['notes'] as String?) ?? '',
-        date: DateTime.parse(m['date'] as String),
-      );
+    id: m['id'] as int?,
+    userId: m['userId'] as int?,
+    speciesName: m['speciesName'] as String,
+    scientificName: m['scientificName'] as String?,
+    type: m['type'] as String,
+    photoPath: m['photoPath'] as String,
+    latitude: m['latitude'] as double?,
+    longitude: m['longitude'] as double?,
+    place: m['place'] as String?,
+    notes: (m['notes'] as String?) ?? '',
+    date: DateTime.parse(m['date'] as String),
+  );
 }

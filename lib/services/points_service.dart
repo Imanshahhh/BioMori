@@ -1,4 +1,3 @@
-
 import '../data/sighting_db.dart';
 import '../species.dart';
 

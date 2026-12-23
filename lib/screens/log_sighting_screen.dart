@@ -1,4 +1,3 @@
-
 import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
@@ -137,8 +136,7 @@ class _LogSightingScreenState extends State<LogSightingScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(text),
-        backgroundColor:
-            isError ? const Color(0xFFB3261E) : AppColors.primary,
+        backgroundColor: isError ? const Color(0xFFB3261E) : AppColors.primary,
       ),
     );
   }
@@ -146,18 +144,12 @@ class _LogSightingScreenState extends State<LogSightingScreen> {
   // Saves the sighting and awards points.
   Future<void> _save() async {
     if (_selectedSpecies == null) {
-      showMessage(
-        'Please select a species first',
-        isError: true,
-      );
+      showMessage('Please select a species first', isError: true);
       return;
     }
 
     if (_photoPath == null) {
-      showMessage(
-        'Please add a photo',
-        isError: true,
-      );
+      showMessage('Please add a photo', isError: true);
       return;
     }
 
@@ -166,8 +158,7 @@ class _LogSightingScreenState extends State<LogSightingScreen> {
     });
 
     // 50 points for a new species, 5 for an existing species.
-    final List<Sighting> existing =
-        await SightingDb.instance.getAll();
+    final List<Sighting> existing = await SightingDb.instance.getAll();
 
     bool isNewSpecies = true;
 
@@ -213,9 +204,7 @@ class _LogSightingScreenState extends State<LogSightingScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Log Sighting'),
-      ),
+      appBar: AppBar(title: const Text('Log Sighting')),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -226,10 +215,7 @@ class _LogSightingScreenState extends State<LogSightingScreen> {
               decoration: BoxDecoration(
                 color: AppColors.surface,
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(
-                  color: AppColors.secondary,
-                  width: 2,
-                ),
+                border: Border.all(color: AppColors.secondary, width: 2),
               ),
               clipBehavior: Clip.antiAlias,
               child: _photoPath == null
@@ -245,9 +231,7 @@ class _LogSightingScreenState extends State<LogSightingScreen> {
                           SizedBox(height: 8),
                           Text(
                             'No photo yet',
-                            style: TextStyle(
-                              color: AppColors.textSecondary,
-                            ),
+                            style: TextStyle(color: AppColors.textSecondary),
                           ),
                         ],
                       ),
@@ -287,10 +271,7 @@ class _LogSightingScreenState extends State<LogSightingScreen> {
           const SizedBox(height: 20),
 
           // Category.
-          Text(
-            'Category',
-            style: Theme.of(context).textTheme.titleLarge,
-          ),
+          Text('Category', style: Theme.of(context).textTheme.titleLarge),
 
           const SizedBox(height: 8),
 
@@ -306,9 +287,7 @@ class _LogSightingScreenState extends State<LogSightingScreen> {
 
           // Species dropdown with search option.
           DropdownButtonFormField<Species>(
-            key: ValueKey(
-              '$_type-${_selectedSpecies?.commonName}-$_dropVer',
-            ),
+            key: ValueKey('$_type-${_selectedSpecies?.commonName}-$_dropVer'),
             initialValue: _selectedSpecies,
             hint: const Text('Select species'),
             isExpanded: true,
@@ -320,8 +299,7 @@ class _LogSightingScreenState extends State<LogSightingScreen> {
                 ),
               ),
 
-              if (_selectedSpecies != null &&
-                  _selectedSpecies!.id == 0)
+              if (_selectedSpecies != null && _selectedSpecies!.id == 0)
                 DropdownMenuItem<Species>(
                   value: _selectedSpecies,
                   child: Text(_selectedSpecies!.commonName),
@@ -334,10 +312,7 @@ class _LogSightingScreenState extends State<LogSightingScreen> {
             ],
             onChanged: (Species? value) async {
               if (value == _other) {
-                final picked = await showSpeciesSearch(
-                  context,
-                  _type,
-                );
+                final picked = await showSpeciesSearch(context, _type);
 
                 if (!mounted) return;
 
@@ -375,10 +350,10 @@ class _LogSightingScreenState extends State<LogSightingScreen> {
                     _locating
                         ? 'Getting location...'
                         : _lat == null
-                            ? _locError ?? 'Location unavailable'
-                            : '${_place == null ? '' : '$_place\n'}'
-                                '${_lat!.toStringAsFixed(5)}, '
-                                '${_lng!.toStringAsFixed(5)}',
+                        ? _locError ?? 'Location unavailable'
+                        : '${_place == null ? '' : '$_place\n'}'
+                              '${_lat!.toStringAsFixed(5)}, '
+                              '${_lng!.toStringAsFixed(5)}',
                   ),
                   trailing: IconButton(
                     icon: const Icon(Icons.refresh),
@@ -419,9 +394,7 @@ class _LogSightingScreenState extends State<LogSightingScreen> {
             width: double.infinity,
             child: ElevatedButton(
               onPressed: _saving ? null : _save,
-              child: Text(
-                _saving ? 'Saving...' : 'Save Sighting',
-              ),
+              child: Text(_saving ? 'Saving...' : 'Save Sighting'),
             ),
           ),
         ],

@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+
 import '../data/app_user.dart';
 import '../services/auth_service.dart';
 import '../services/badge_service.dart';
@@ -70,8 +71,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final d = DateTime.tryParse(iso);
     if (d == null) return '';
     const m = [
-      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
     ];
     return '${m[d.month - 1]} ${d.year}';
   }
@@ -207,11 +218,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 Text(
                   name,
                   style: const TextStyle(
-                      fontSize: 22, fontWeight: FontWeight.w800),
+                    fontSize: 22,
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
                 const SizedBox(height: 4),
-                Text('@${user.username} · Joined ${_joinedText(user.createdAt)}',
-                    style: const TextStyle(color: _grey)),
+                Text(
+                  '@${user.username} · Joined ${_joinedText(user.createdAt)}',
+                  style: const TextStyle(color: _grey),
+                ),
               ],
             ),
           ),
@@ -224,8 +239,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ],
           ),
           const SizedBox(height: 8),
-          Text('Collection  $found / $total',
-              style: const TextStyle(fontWeight: FontWeight.w700)),
+          Text(
+            'Collection  $found / $total',
+            style: const TextStyle(fontWeight: FontWeight.w700),
+          ),
           const SizedBox(height: 8),
           ClipRRect(
             borderRadius: BorderRadius.circular(8),
@@ -265,9 +282,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ),
                   ),
                 ),
-                child: Center(
-                  child: buildBadge(b.icon, b.label, b.earned),
-                ),
+                child: Center(child: buildBadge(b.icon, b.label, b.earned)),
               );
             },
           ),
@@ -279,9 +294,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               trailing: const Icon(Icons.chevron_right),
               onTap: () async {
                 await Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (_) => const MySightingsScreen(),
-                  ),
+                  MaterialPageRoute(builder: (_) => const MySightingsScreen()),
                 );
                 _init();
               },

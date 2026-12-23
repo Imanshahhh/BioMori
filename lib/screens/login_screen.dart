@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+
 import '../data/app_user.dart';
 import '../services/auth_service.dart';
 import 'register_screen.dart';
@@ -54,9 +55,9 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Future<void> _openRegister() async {
-    final newUsername = await Navigator.of(context).push<String>(
-      MaterialPageRoute(builder: (_) => const RegisterScreen()),
-    );
+    final newUsername = await Navigator.of(
+      context,
+    ).push<String>(MaterialPageRoute(builder: (_) => const RegisterScreen()));
     if (newUsername != null && mounted) {
       _usernameController.text = newUsername;
       _passwordController.clear();
@@ -90,8 +91,10 @@ class _LoginScreenState extends State<LoginScreen> {
             ),
           ),
           const SizedBox(height: 4),
-          const Text('Log in to see your profile',
-              style: TextStyle(color: _grey)),
+          const Text(
+            'Log in to see your profile',
+            style: TextStyle(color: _grey),
+          ),
           const SizedBox(height: 28),
           TextField(
             controller: _usernameController,
@@ -122,8 +125,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 const Icon(Icons.error, color: _errorRed, size: 18),
                 const SizedBox(width: 6),
                 Expanded(
-                  child:
-                      Text(_error, style: const TextStyle(color: _errorRed)),
+                  child: Text(_error, style: const TextStyle(color: _errorRed)),
                 ),
               ],
             ),

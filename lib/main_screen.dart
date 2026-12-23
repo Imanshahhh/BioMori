@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+
 import 'home_screen.dart';
 import 'screens/collection_screen.dart';
 import 'screens/map_screen.dart';
@@ -38,7 +39,9 @@ class _MainScreenState extends State<MainScreen> {
         items: const [
           BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Home'),
           BottomNavigationBarItem(
-              icon: Icon(Icons.grid_view), label: 'Collection'),
+            icon: Icon(Icons.grid_view),
+            label: 'Collection',
+          ),
           BottomNavigationBarItem(icon: Icon(Icons.map), label: 'Map'),
           BottomNavigationBarItem(icon: Icon(Icons.person), label: 'Profile'),
         ],

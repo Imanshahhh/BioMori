@@ -1,5 +1,7 @@
 import 'dart:io';
+
 import 'package:material_ui/material_ui.dart';
+
 import '../data/sighting.dart';
 import '../data/sighting_db.dart';
 import '../utils/date_text.dart';
@@ -11,8 +13,7 @@ class SightingEntryScreen extends StatefulWidget {
   const SightingEntryScreen({super.key, required this.sighting});
 
   @override
-  State<SightingEntryScreen> createState() =>
-      _SightingEntryScreenState();
+  State<SightingEntryScreen> createState() => _SightingEntryScreenState();
 }
 
 class _SightingEntryScreenState extends State<SightingEntryScreen> {
@@ -45,9 +46,7 @@ class _SightingEntryScreenState extends State<SightingEntryScreen> {
     if (!mounted) return;
 
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Sighting deleted successfully!'),
-      ),
+      const SnackBar(content: Text('Sighting deleted successfully!')),
     );
 
     Navigator.of(context).pop(true);
@@ -106,9 +105,7 @@ class _SightingEntryScreenState extends State<SightingEntryScreen> {
     });
 
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Sighting updated successfully!'),
-      ),
+      const SnackBar(content: Text('Sighting updated successfully!')),
     );
   }
 
@@ -127,14 +124,8 @@ class _SightingEntryScreenState extends State<SightingEntryScreen> {
         appBar: AppBar(
           title: const Text('Sighting'),
           actions: [
-            IconButton(
-              icon: const Icon(Icons.edit),
-              onPressed: _edit,
-            ),
-            IconButton(
-              icon: const Icon(Icons.delete),
-              onPressed: _delete,
-            ),
+            IconButton(icon: const Icon(Icons.edit), onPressed: _edit),
+            IconButton(icon: const Icon(Icons.delete), onPressed: _delete),
           ],
         ),
         body: ListView(
@@ -171,10 +162,7 @@ class _SightingEntryScreenState extends State<SightingEntryScreen> {
             const SizedBox(height: 16),
 
             // Species name and category
-            Text(
-              _s.speciesName,
-              style: text.headlineMedium,
-            ),
+            Text(_s.speciesName, style: text.headlineMedium),
 
             const SizedBox(height: 8),
 
@@ -215,7 +203,7 @@ class _SightingEntryScreenState extends State<SightingEntryScreen> {
                 _s.latitude == null
                     ? 'Location unavailable'
                     : _s.place ??
-                        '${_s.latitude!.toStringAsFixed(5)}, ${_s.longitude!.toStringAsFixed(5)}',
+                          '${_s.latitude!.toStringAsFixed(5)}, ${_s.longitude!.toStringAsFixed(5)}',
               ),
               subtitle: (_s.latitude != null && _s.place != null)
                   ? Text(
@@ -227,9 +215,7 @@ class _SightingEntryScreenState extends State<SightingEntryScreen> {
             // Notes
             ListTile(
               leading: const Icon(Icons.notes),
-              title: Text(
-                _s.notes.isEmpty ? 'No notes' : _s.notes,
-              ),
+              title: Text(_s.notes.isEmpty ? 'No notes' : _s.notes),
             ),
           ],
         ),

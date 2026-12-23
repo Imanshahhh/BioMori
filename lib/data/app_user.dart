@@ -16,10 +16,10 @@ class AppUser {
   bool get isAdmin => role == 'admin';
 
   factory AppUser.fromMap(Map<String, dynamic> m) => AppUser(
-        id: m['id'] as int,
-        username: m['username'] as String,
-        displayName: m['displayName'] as String,
-        role: m['role'] as String,
-        createdAt: m['createdAt'] as String,
-      );
+    id: m['id'] as int,
+    username: m['username'] as String,
+    displayName: m['displayName'] as String,
+    role: m['role'] as String,
+    createdAt: m['createdAt'] as String,
+  );
 }

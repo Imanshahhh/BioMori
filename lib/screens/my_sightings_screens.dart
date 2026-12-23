@@ -68,9 +68,7 @@ class _MySightingsScreenState extends State<MySightingsScreen> {
     _reload();
 
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Sighting deleted successfully!'),
-      ),
+      const SnackBar(content: Text('Sighting deleted successfully!')),
     );
   }
 
@@ -115,10 +113,7 @@ class _MySightingsScreenState extends State<MySightingsScreen> {
             const SizedBox(height: 16),
             const Text(
               'Your nature diary is empty',
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-              ),
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
             const Text(
@@ -135,22 +130,16 @@ class _MySightingsScreenState extends State<MySightingsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('My Sightings'),
-      ),
+      appBar: AppBar(title: const Text('My Sightings')),
       body: FutureBuilder<List<Sighting>>(
         future: _future,
         builder: (context, snapshot) {
           if (snapshot.hasError) {
-            return const Center(
-              child: Text('Could not load your sightings'),
-            );
+            return const Center(child: Text('Could not load your sightings'));
           }
 
           if (!snapshot.hasData) {
-            return const Center(
-              child: CircularProgressIndicator(),
-            );
+            return const Center(child: CircularProgressIndicator());
           }
 
           final items = snapshot.data!;
@@ -171,9 +160,7 @@ class _MySightingsScreenState extends State<MySightingsScreen> {
                   leading: _thumb(sighting),
                   title: Text(
                     sighting.speciesName,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w700,
-                    ),
+                    style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
                   subtitle: Text(
                     '${formatDate(sighting.date.toLocal())}'

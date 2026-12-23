@@ -1,7 +1,9 @@
 import 'dart:convert';
 import 'dart:math';
+
 import 'package:cryptography/cryptography.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
 import '../data/app_user.dart';
 import '../data/sighting_db.dart';
 
@@ -24,8 +26,10 @@ class AuthService {
   }
 
   static Future<String> _hash(String password, List<int> salt) async {
-    final key =
-        await _pbkdf2.deriveKeyFromPassword(password: password, nonce: salt);
+    final key = await _pbkdf2.deriveKeyFromPassword(
+      password: password,
+      nonce: salt,
+    );
     return base64Encode(await key.extractBytes());
   }
 
@@ -75,7 +79,10 @@ class AuthService {
 
   /// Returns an error message, or null when the account was created.
   static Future<String?> register(
-      String name, String username, String password) async {
+    String name,
+    String username,
+    String password,
+  ) async {
     final n = name.trim();
     final u = username.trim();
     if (n.isEmpty || u.isEmpty || password.isEmpty) {

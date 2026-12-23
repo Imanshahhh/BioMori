@@ -1,5 +1,7 @@
 import 'dart:io';
+
 import 'package:material_ui/material_ui.dart';
+
 import '../data/sighting.dart';
 import '../data/sighting_db.dart';
 import '../utils/date_text.dart';
@@ -14,18 +16,15 @@ class AdminSightingsScreen extends StatefulWidget {
 }
 
 class _AdminSightingsScreenState extends State<AdminSightingsScreen> {
-  late Future<List<Map<String, Object?>>> _future =
-      SightingDb.instance.getEverythingWithOwner();
+  late Future<List<Map<String, Object?>>> _future = SightingDb.instance
+      .getEverythingWithOwner();
 
-  void _reload() => setState(
-      () => _future = SightingDb.instance.getEverythingWithOwner());
+  void _reload() =>
+      setState(() => _future = SightingDb.instance.getEverythingWithOwner());
 
   void _msg(String text, {bool error = false}) {
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(text),
-        backgroundColor: error ? _errorRed : null,
-      ),
+      SnackBar(content: Text(text), backgroundColor: error ? _errorRed : null),
     );
   }
 
@@ -67,11 +66,13 @@ class _AdminSightingsScreenState extends State<AdminSightingsScreen> {
           ),
           actions: [
             TextButton(
-                onPressed: () => Navigator.pop(ctx, false),
-                child: const Text('Cancel')),
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Cancel'),
+            ),
             TextButton(
-                onPressed: () => Navigator.pop(ctx, true),
-                child: const Text('Save')),
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('Save'),
+            ),
           ],
         ),
       ),
@@ -83,18 +84,20 @@ class _AdminSightingsScreenState extends State<AdminSightingsScreen> {
       _msg('Species name cannot be empty', error: true);
       return;
     }
-    await SightingDb.instance.update(Sighting(
-      id: s.id,
-      speciesName: name,
-      scientificName: s.scientificName,
-      type: type,
-      photoPath: s.photoPath,
-      latitude: s.latitude,
-      longitude: s.longitude,
-      place: s.place,
-      notes: notesCtrl.text.trim(),
-      date: s.date,
-    ));
+    await SightingDb.instance.update(
+      Sighting(
+        id: s.id,
+        speciesName: name,
+        scientificName: s.scientificName,
+        type: type,
+        photoPath: s.photoPath,
+        latitude: s.latitude,
+        longitude: s.longitude,
+        place: s.place,
+        notes: notesCtrl.text.trim(),
+        date: s.date,
+      ),
+    );
     if (!mounted) return;
     _msg('Sighting updated');
     _reload();
@@ -105,15 +108,19 @@ class _AdminSightingsScreenState extends State<AdminSightingsScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('Delete sighting?'),
-        content: Text('Remove ${s.speciesName} logged by @$owner? '
-            'This cannot be undone.'),
+        content: Text(
+          'Remove ${s.speciesName} logged by @$owner? '
+          'This cannot be undone.',
+        ),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Cancel')),
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancel'),
+          ),
           TextButton(
-              onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Delete')),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Delete'),
+          ),
         ],
       ),
     );
@@ -128,8 +135,10 @@ class _AdminSightingsScreenState extends State<AdminSightingsScreen> {
     final fallback = CircleAvatar(
       radius: 22,
       backgroundColor: Theme.of(context).colorScheme.primary,
-      child: Icon(s.type == 'plant' ? Icons.eco : Icons.pets,
-          color: Colors.white),
+      child: Icon(
+        s.type == 'plant' ? Icons.eco : Icons.pets,
+        color: Colors.white,
+      ),
     );
     return ClipRRect(
       borderRadius: BorderRadius.circular(22),
@@ -171,8 +180,10 @@ class _AdminSightingsScreenState extends State<AdminSightingsScreen> {
                 margin: const EdgeInsets.only(bottom: 12),
                 child: ListTile(
                   leading: _thumb(s),
-                  title: Text(s.speciesName,
-                      style: const TextStyle(fontWeight: FontWeight.w700)),
+                  title: Text(
+                    s.speciesName,
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
                   subtitle: Text(
                     '@$owner · ${formatDate(s.date.toLocal())}'
                     '${s.notes.isEmpty ? '' : '\n${s.notes}'}',

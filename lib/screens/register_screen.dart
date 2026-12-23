@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+
 import '../services/auth_service.dart';
 
 const Color _errorRed = Color(0xFFB3261E);
@@ -93,8 +94,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   const Icon(Icons.error, color: _errorRed, size: 18),
                   const SizedBox(width: 6),
                   Expanded(
-                    child:
-                        Text(_error, style: const TextStyle(color: _errorRed)),
+                    child: Text(
+                      _error,
+                      style: const TextStyle(color: _errorRed),
+                    ),
                   ),
                 ],
               ),

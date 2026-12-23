@@ -1,5 +1,5 @@
-
 import 'dart:io';
+
 import 'package:geolocator/geolocator.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path/path.dart' as p;
@@ -47,8 +47,7 @@ class DeviceService {
     lastLocationError = null;
 
     if (!await Geolocator.isLocationServiceEnabled()) {
-      lastLocationError =
-          'GPS is off. Turn on location to add a place.';
+      lastLocationError = 'GPS is off. Turn on location to add a place.';
       return null;
     }
 
@@ -65,8 +64,7 @@ class DeviceService {
     }
 
     if (permission == LocationPermission.deniedForever) {
-      lastLocationError =
-          'Location is blocked. Turn it on in Settings > Apps > BioMori > Permissions.';
+      lastLocationError = 'Location is blocked. Turn it on in Settings > Apps > BioMori > Permissions.';
       return null;
     }
 

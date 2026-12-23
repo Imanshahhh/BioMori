@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+
 import '../data/sighting_db.dart';
 import '../services/auth_service.dart';
 import 'admin_sightings_screen.dart';
@@ -52,15 +53,20 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
             children: [
               Icon(icon, color: green),
               const SizedBox(height: 8),
-              Text(value,
-                  style: TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.w800,
-                      color: green)),
+              Text(
+                value,
+                style: TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.w800,
+                  color: green,
+                ),
+              ),
               const SizedBox(height: 2),
-              Text(label,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(fontSize: 12)),
+              Text(
+                label,
+                textAlign: TextAlign.center,
+                style: const TextStyle(fontSize: 12),
+              ),
             ],
           ),
         ),
@@ -76,11 +82,15 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        Text('Admin dashboard',
-            style: Theme.of(context).textTheme.headlineMedium),
+        Text(
+          'Admin dashboard',
+          style: Theme.of(context).textTheme.headlineMedium,
+        ),
         const SizedBox(height: 4),
-        Text('Signed in as @${AuthService.current?.username ?? ''}',
-            style: Theme.of(context).textTheme.bodySmall),
+        Text(
+          'Signed in as @${AuthService.current?.username ?? ''}',
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
         const SizedBox(height: 16),
         Row(
           children: [

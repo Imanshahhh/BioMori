@@ -196,7 +196,9 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Future<void> _load() async {
     final s = await PointsService.load();
+
     if (!mounted) return;
+
     setState(() => _stats = s);
   }
 
@@ -295,6 +297,7 @@ class _HomeScreenState extends State<HomeScreen> {
               await Navigator.of(context).push(
                 MaterialPageRoute(builder: (_) => const LogSightingScreen()),
               );
+
               _load();
             },
             icon: const Icon(Icons.add_a_photo),
@@ -323,7 +326,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
         const SizedBox(height: 24),
 
-        // Discover species
+        // Today's Discoveries
         Text(
           "Today's Discoveries",
           style: Theme.of(context).textTheme.titleLarge,
@@ -412,17 +415,21 @@ class _HomeScreenState extends State<HomeScreen> {
         padding: const EdgeInsets.all(16),
         child: Row(
           children: [
-            Container(
-              width: 80,
-              height: 80,
-              decoration: BoxDecoration(
-                color: AppColors.secondary,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Icon(
-                species.category == 'Animal' ? Icons.pets : Icons.eco,
-                size: 40,
-                color: AppColors.textMain,
+            ClipRRect(
+              borderRadius: BorderRadius.circular(12),
+              child: Image.asset(
+                species.imageUrl,
+                width: 80,
+                height: 80,
+                fit: BoxFit.cover,
+                errorBuilder: (context, error, stackTrace) {
+                  return Container(
+                    width: 80,
+                    height: 80,
+                    color: AppColors.secondary,
+                    child: const Icon(Icons.image_not_supported),
+                  );
+                },
               ),
             ),
             const SizedBox(width: 16),

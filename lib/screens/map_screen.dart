@@ -1,7 +1,7 @@
-
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
+
 import '../data/sighting.dart';
 import '../data/sighting_db.dart';
 import '../services/device_service.dart';
@@ -55,11 +55,13 @@ class _MapScreenState extends State<MapScreen> {
 
   // Sightings that have a location and match the filter
   List<Sighting> get _visible => _all
-      .where((s) =>
-          s.latitude != null &&
-          s.longitude != null &&
-          (_selectedCategory == 'All' ||
-              s.type == _selectedCategory.toLowerCase()))
+      .where(
+        (s) =>
+            s.latitude != null &&
+            s.longitude != null &&
+            (_selectedCategory == 'All' ||
+                s.type == _selectedCategory.toLowerCase()),
+      )
       .toList();
 
   // The selected sighting, or the newest visible one
@@ -101,9 +103,8 @@ class _MapScreenState extends State<MapScreen> {
     if (!mounted) return;
 
     if (pos == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Location unavailable')),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('Location unavailable')));
       return;
     }
 
@@ -116,17 +117,12 @@ class _MapScreenState extends State<MapScreen> {
   // Zoom in or out
   void _zoomBy(double delta) {
     final cam = _controller.camera;
-    _controller.move(
-      cam.center,
-      (cam.zoom + delta).clamp(3.0, 18.0),
-    );
+    _controller.move(cam.center, (cam.zoom + delta).clamp(3.0, 18.0));
   }
 
   Future<void> _openEntry(Sighting s) async {
     final changed = await Navigator.of(context).push<bool>(
-      MaterialPageRoute(
-        builder: (_) => SightingEntryScreen(sighting: s),
-      ),
+      MaterialPageRoute(builder: (_) => SightingEntryScreen(sighting: s)),
     );
 
     if (changed == true) _load();
@@ -161,10 +157,7 @@ class _MapScreenState extends State<MapScreen> {
             decoration: BoxDecoration(
               color: const Color(0xFFDDE7D6),
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(
-                color: AppColors.secondary,
-                width: 2,
-              ),
+              border: Border.all(color: AppColors.secondary, width: 2),
             ),
             clipBehavior: Clip.antiAlias,
             child: buildMap(),
@@ -187,8 +180,7 @@ class _MapScreenState extends State<MapScreen> {
         FlutterMap(
           mapController: _controller,
           options: MapOptions(
-            initialCenter:
-                distinct.length == 1 ? distinct.first : _kualaLumpur,
+            initialCenter: distinct.length == 1 ? distinct.first : _kualaLumpur,
             initialZoom: distinct.length == 1 ? 15 : 11,
             initialCameraFit: distinct.length >= 2
                 ? CameraFit.bounds(
@@ -199,8 +191,7 @@ class _MapScreenState extends State<MapScreen> {
           ),
           children: [
             TileLayer(
-              urlTemplate:
-                  'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+              urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
               // Use your real package id from android/app/build.gradle
               userAgentPackageName: 'com.example.biomori',
             ),
@@ -234,10 +225,7 @@ class _MapScreenState extends State<MapScreen> {
                       decoration: BoxDecoration(
                         color: const Color(0xFF2F80ED),
                         shape: BoxShape.circle,
-                        border: Border.all(
-                          color: Colors.white,
-                          width: 3,
-                        ),
+                        border: Border.all(color: Colors.white, width: 3),
                       ),
                     ),
                   ),

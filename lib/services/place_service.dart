@@ -1,5 +1,5 @@
-
 import 'dart:convert';
+
 import 'package:http/http.dart' as http;
 
 class PlaceService {
@@ -16,10 +16,15 @@ class PlaceService {
         'zoom': '14',
       });
 
-      final res = await http.get(uri, headers: {
-        // Nominatim requires an identifying User-Agent
-        'User-Agent': 'BioMori/1.0 (student project)',
-      }).timeout(const Duration(seconds: 6));
+      final res = await http
+          .get(
+            uri,
+            headers: {
+              // Nominatim requires an identifying User-Agent
+              'User-Agent': 'BioMori/1.0 (student project)',
+            },
+          )
+          .timeout(const Duration(seconds: 6));
 
       if (res.statusCode != 200) return null;
 
@@ -31,9 +36,7 @@ class PlaceService {
         a['city'] ?? a['state'],
       ].whereType<String>().toList();
 
-      return parts.isEmpty
-          ? data['display_name'] as String?
-          : parts.join(', ');
+      return parts.isEmpty ? data['display_name'] as String? : parts.join(', ');
     } catch (_) {
       return null;
     }

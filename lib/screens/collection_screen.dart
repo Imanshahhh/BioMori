@@ -15,8 +15,7 @@ class CollectionScreen extends StatefulWidget {
 }
 
 class _CollectionScreenState extends State<CollectionScreen> {
-  final TextEditingController _searchController =
-      TextEditingController();
+  final TextEditingController _searchController = TextEditingController();
 
   String _searchText = '';
   String _selectedCategory = 'All';
@@ -47,8 +46,8 @@ class _CollectionScreenState extends State<CollectionScreen> {
 
   // A species is discovered if there is a saved sighting with its name.
   bool isDiscovered(Species species) {
-    for (Sighting s in _sightings) {
-      if (s.speciesName == species.commonName) {
+    for (final sighting in _sightings) {
+      if (sighting.speciesName == species.commonName) {
         return true;
       }
     }
@@ -59,20 +58,18 @@ class _CollectionScreenState extends State<CollectionScreen> {
   // Returns seed species matching the search and category.
   // Discovered species appear first, newest discovery first.
   List<Species> getFilteredSpecies() {
-    List<Species> result = [];
+    final List<Species> result = [];
 
-    for (Species s in Species.samples) {
-      bool matchCategory =
-          _selectedCategory == 'All' ||
-          s.category == _selectedCategory;
+    for (final species in Species.samples) {
+      final bool matchCategory =
+          _selectedCategory == 'All' || species.category == _selectedCategory;
 
-      bool matchSearch =
-          s.commonName.toLowerCase().contains(
-                _searchText.toLowerCase(),
-              );
+      final bool matchSearch = species.commonName.toLowerCase().contains(
+        _searchText.toLowerCase(),
+      );
 
       if (matchCategory && matchSearch) {
-        result.add(s);
+        result.add(species);
       }
     }
 
@@ -100,23 +97,24 @@ class _CollectionScreenState extends State<CollectionScreen> {
     return result;
   }
 
-  // Species logged from iNaturalist (not in the 20 seed species).
+  // Species logged from iNaturalist (not in the seed species).
   // Built from sightings, newest first, and filtered like the main grid.
   List<Species> getOtherSpecies() {
-    final seedNames =
-        Species.samples.map((e) => e.commonName).toSet();
+    final seedNames = Species.samples
+        .map((species) => species.commonName)
+        .toSet();
 
     final Map<String, Species> found = {};
 
-    for (final Sighting s in _sightings) {
-      if (seedNames.contains(s.speciesName)) continue;
-      if (found.containsKey(s.speciesName)) continue;
+    for (final sighting in _sightings) {
+      if (seedNames.contains(sighting.speciesName)) continue;
+      if (found.containsKey(sighting.speciesName)) continue;
 
-      found[s.speciesName] = Species(
+      found[sighting.speciesName] = Species(
         0,
-        s.speciesName,
-        s.scientificName ?? '',
-        s.type == 'plant' ? 'Plant' : 'Animal',
+        sighting.speciesName,
+        sighting.scientificName ?? '',
+        sighting.type == 'plant' ? 'Plant' : 'Animal',
         '',
         '',
         '',
@@ -125,15 +123,13 @@ class _CollectionScreenState extends State<CollectionScreen> {
       );
     }
 
-    return found.values.where((sp) {
-      final matchCategory =
-          _selectedCategory == 'All' ||
-          sp.category == _selectedCategory;
+    return found.values.where((species) {
+      final bool matchCategory =
+          _selectedCategory == 'All' || species.category == _selectedCategory;
 
-      final matchSearch =
-          sp.commonName.toLowerCase().contains(
-                _searchText.toLowerCase(),
-              );
+      final bool matchSearch = species.commonName.toLowerCase().contains(
+        _searchText.toLowerCase(),
+      );
 
       return matchCategory && matchSearch;
     }).toList();
@@ -143,8 +139,8 @@ class _CollectionScreenState extends State<CollectionScreen> {
   int countDiscovered() {
     int count = 0;
 
-    for (Species s in Species.samples) {
-      if (isDiscovered(s)) {
+    for (final species in Species.samples) {
+      if (isDiscovered(species)) {
         count++;
       }
     }
@@ -233,18 +229,14 @@ class _CollectionScreenState extends State<CollectionScreen> {
                 if (filtered.isEmpty && others.isEmpty)
                   SliverToBoxAdapter(
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        vertical: 40,
-                      ),
+                      padding: const EdgeInsets.symmetric(vertical: 40),
                       child: Center(
                         child: Column(
                           children: [
                             Icon(
                               Icons.search_off,
                               size: 56,
-                              color: Theme.of(context)
-                                  .colorScheme
-                                  .secondary,
+                              color: Theme.of(context).colorScheme.secondary,
                             ),
                             const SizedBox(height: 12),
                             Text(
@@ -270,12 +262,11 @@ class _CollectionScreenState extends State<CollectionScreen> {
                   SliverGrid(
                     gridDelegate:
                         const SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 2,
-                      childAspectRatio: 0.95,
-                    ),
+                          crossAxisCount: 2,
+                          childAspectRatio: 0.95,
+                        ),
                     delegate: SliverChildBuilderDelegate(
-                      (context, index) =>
-                          buildSpeciesCard(filtered[index]),
+                      (context, index) => buildSpeciesCard(filtered[index]),
                       childCount: filtered.length,
                     ),
                   ),
@@ -284,14 +275,10 @@ class _CollectionScreenState extends State<CollectionScreen> {
                 if (others.isNotEmpty) ...[
                   SliverToBoxAdapter(
                     child: Padding(
-                      padding: const EdgeInsets.only(
-                        top: 16,
-                        bottom: 8,
-                      ),
+                      padding: const EdgeInsets.only(top: 16, bottom: 8),
                       child: Text(
                         'Other discoveries (${others.length})',
-                        style:
-                            Theme.of(context).textTheme.titleLarge,
+                        style: Theme.of(context).textTheme.titleLarge,
                       ),
                     ),
                   ),
@@ -299,12 +286,11 @@ class _CollectionScreenState extends State<CollectionScreen> {
                   SliverGrid(
                     gridDelegate:
                         const SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 2,
-                      childAspectRatio: 0.95,
-                    ),
+                          crossAxisCount: 2,
+                          childAspectRatio: 0.95,
+                        ),
                     delegate: SliverChildBuilderDelegate(
-                      (context, index) =>
-                          buildSpeciesCard(others[index]),
+                      (context, index) => buildSpeciesCard(others[index]),
                       childCount: others.length,
                     ),
                   ),
@@ -339,14 +325,14 @@ class _CollectionScreenState extends State<CollectionScreen> {
 
   // One card in the grid: discovered or not discovered yet.
   Widget buildSpeciesCard(Species species) {
-    if (isDiscovered(species)) {
+    final bool discovered = isDiscovered(species);
+
+    if (discovered) {
       return GestureDetector(
         onTap: () {
           Navigator.of(context).push(
             MaterialPageRoute(
-              builder: (_) => SightingDetailScreen(
-                species: species,
-              ),
+              builder: (_) => SightingDetailScreen(species: species),
             ),
           );
         },
@@ -358,13 +344,11 @@ class _CollectionScreenState extends State<CollectionScreen> {
               children: [
                 CircleAvatar(
                   radius: 30,
-                  backgroundColor: AppColors.secondary,
+                  backgroundColor: const Color(0xFFA8BFA0),
                   child: Icon(
-                    species.category == 'Animal'
-                        ? Icons.pets
-                        : Icons.eco,
-                    size: 30,
-                    color: AppColors.textMain,
+                    species.category == 'Animal' ? Icons.pets : Icons.eco,
+                    size: 28,
+                    color: AppColors.primary,
                   ),
                 ),
                 const SizedBox(height: 10),
@@ -394,9 +378,7 @@ class _CollectionScreenState extends State<CollectionScreen> {
     return GestureDetector(
       onTap: () {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Not discovered yet'),
-          ),
+          const SnackBar(content: Text('Not discovered yet')),
         );
       },
       child: Card(
@@ -408,7 +390,7 @@ class _CollectionScreenState extends State<CollectionScreen> {
             children: [
               const CircleAvatar(
                 radius: 30,
-                backgroundColor: Color(0xFFD5D9CF),
+                backgroundColor: Color(0xFFA8BFA0),
                 child: Icon(
                   Icons.lock_outline,
                   size: 28,

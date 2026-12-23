@@ -1,5 +1,6 @@
 import 'package:path/path.dart';
 import 'package:sqflite/sqflite.dart';
+
 import 'sighting.dart';
 
 class SightingDb {
@@ -51,7 +52,8 @@ class SightingDb {
       onUpgrade: (db, oldV, newV) async {
         if (oldV < 2) {
           await db.execute(
-              'ALTER TABLE sightings ADD COLUMN scientificName TEXT');
+            'ALTER TABLE sightings ADD COLUMN scientificName TEXT',
+          );
         }
         if (oldV < 3) {
           await db.execute('ALTER TABLE sightings ADD COLUMN place TEXT');
@@ -59,7 +61,8 @@ class SightingDb {
         if (oldV < 4) {
           await _createUsers(db);
           await db.execute(
-              'ALTER TABLE sightings ADD COLUMN userId INTEGER REFERENCES users(id)');
+            'ALTER TABLE sightings ADD COLUMN userId INTEGER REFERENCES users(id)',
+          );
         }
       },
     );
@@ -79,14 +82,23 @@ class SightingDb {
   }
 
   Future<List<Sighting>> getAll() async {
-    final rows = await (await _database).query('sightings',
-        where: _where, whereArgs: _args, orderBy: 'date DESC');
+    final rows = await (await _database).query(
+      'sightings',
+      where: _where,
+      whereArgs: _args,
+      orderBy: 'date DESC',
+    );
     return rows.map(Sighting.fromMap).toList();
   }
 
   Future<List<Sighting>> getLatest(int limit) async {
-    final rows = await (await _database).query('sightings',
-        where: _where, whereArgs: _args, orderBy: 'date DESC', limit: limit);
+    final rows = await (await _database).query(
+      'sightings',
+      where: _where,
+      whereArgs: _args,
+      orderBy: 'date DESC',
+      limit: limit,
+    );
     return rows.map(Sighting.fromMap).toList();
   }
 
@@ -100,13 +112,13 @@ class SightingDb {
 
   // The owner is never changed by an update
   Future<int> update(Sighting s) async => (await _database).update(
-        'sightings',
-        s.toMap()
-          ..remove('id')
-          ..remove('userId'),
-        where: 'id = ?',
-        whereArgs: [s.id],
-      );
+    'sightings',
+    s.toMap()
+      ..remove('id')
+      ..remove('userId'),
+    where: 'id = ?',
+    whereArgs: [s.id],
+  );
 
   Future<int> delete(int id) async =>
       (await _database).delete('sightings', where: 'id = ?', whereArgs: [id]);
@@ -114,8 +126,10 @@ class SightingDb {
   // ---- Admin: everything, from every user ----
 
   Future<List<Sighting>> getEverything() async {
-    final rows =
-        await (await _database).query('sightings', orderBy: 'date DESC');
+    final rows = await (await _database).query(
+      'sightings',
+      orderBy: 'date DESC',
+    );
     return rows.map(Sighting.fromMap).toList();
   }
 
@@ -129,14 +143,16 @@ class SightingDb {
   }
 
   Future<int> countAllSightings() async {
-    final r = await (await _database)
-        .rawQuery('SELECT COUNT(*) AS c FROM sightings');
+    final r = await (await _database).rawQuery(
+      'SELECT COUNT(*) AS c FROM sightings',
+    );
     return Sqflite.firstIntValue(r) ?? 0;
   }
 
   Future<int> countDistinctSpecies() async {
-    final r = await (await _database)
-        .rawQuery('SELECT COUNT(DISTINCT speciesName) AS c FROM sightings');
+    final r = await (await _database).rawQuery(
+      'SELECT COUNT(DISTINCT speciesName) AS c FROM sightings',
+    );
     return Sqflite.firstIntValue(r) ?? 0;
   }
 
@@ -146,28 +162,38 @@ class SightingDb {
       (await _database).insert('users', row);
 
   Future<Map<String, Object?>?> userByUsername(String username) async {
-    final rows = await (await _database).query('users',
-        where: 'LOWER(username) = LOWER(?)', whereArgs: [username], limit: 1);
+    final rows = await (await _database).query(
+      'users',
+      where: 'LOWER(username) = LOWER(?)',
+      whereArgs: [username],
+      limit: 1,
+    );
     return rows.isEmpty ? null : rows.first;
   }
 
   Future<Map<String, Object?>?> userById(int id) async {
-    final rows = await (await _database)
-        .query('users', where: 'id = ?', whereArgs: [id], limit: 1);
+    final rows = await (await _database).query(
+      'users',
+      where: 'id = ?',
+      whereArgs: [id],
+      limit: 1,
+    );
     return rows.isEmpty ? null : rows.first;
   }
 
   Future<int> countUsers() async {
-    final r = await (await _database)
-        .rawQuery("SELECT COUNT(*) AS c FROM users WHERE role = 'user'");
+    final r = await (await _database).rawQuery(
+      "SELECT COUNT(*) AS c FROM users WHERE role = 'user'",
+    );
     return Sqflite.firstIntValue(r) ?? 0;
   }
 
-  Future<int> updateDisplayName(int id, String name) async =>
-      (await _database).update('users', {'displayName': name},
-          where: 'id = ?', whereArgs: [id]);
+  Future<int> updateDisplayName(int id, String name) async => (await _database)
+      .update('users', {'displayName': name}, where: 'id = ?', whereArgs: [id]);
 
   // Guest sightings become the new account's sightings
   Future<int> adoptGuestSightings(int uid) async => (await _database).rawUpdate(
-      'UPDATE sightings SET userId = ? WHERE userId IS NULL', [uid]);
+    'UPDATE sightings SET userId = ? WHERE userId IS NULL',
+    [uid],
+  );
 }

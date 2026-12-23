@@ -1,5 +1,7 @@
 import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
+
 import '../services/species_service.dart';
 import '../species.dart';
 
@@ -54,20 +56,23 @@ class _SpeciesSearchSheetState extends State<_SpeciesSearchSheet> {
   }
 
   Species _toSpecies(SpeciesResult r) => Species(
-        0,
-        r.label,
-        r.scientificName,
-        r.type == 'plant' ? 'Plant' : 'Animal',
-        r.photoUrl ?? '',
-        '',
-        '',
-        '',
-        'Not Evaluated',
-      );
+    0,
+    r.label,
+    r.scientificName,
+    r.type == 'plant' ? 'Plant' : 'Animal',
+    r.photoUrl ?? '',
+    '',
+    '',
+    '',
+    'Not Evaluated',
+  );
 
   Widget _thumb(SpeciesResult r) {
     const placeholder = SizedBox(
-        width: 48, height: 48, child: Icon(Icons.image_not_supported));
+      width: 48,
+      height: 48,
+      child: Icon(Icons.image_not_supported),
+    );
     if (r.photoUrl == null) return placeholder;
     return ClipRRect(
       borderRadius: BorderRadius.circular(8),
@@ -103,8 +108,10 @@ class _SpeciesSearchSheetState extends State<_SpeciesSearchSheet> {
           return ListTile(
             leading: _thumb(r),
             title: Text(r.label),
-            subtitle: Text(r.scientificName,
-                style: const TextStyle(fontStyle: FontStyle.italic)),
+            subtitle: Text(
+              r.scientificName,
+              style: const TextStyle(fontStyle: FontStyle.italic),
+            ),
             onTap: () => Navigator.of(context).pop(_toSpecies(r)),
           );
         },
@@ -112,8 +119,9 @@ class _SpeciesSearchSheetState extends State<_SpeciesSearchSheet> {
     }
 
     return Padding(
-      padding:
-          EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
+      padding: EdgeInsets.only(
+        bottom: MediaQuery.of(context).viewInsets.bottom,
+      ),
       child: SizedBox(
         height: MediaQuery.of(context).size.height * 0.7,
         child: Padding(

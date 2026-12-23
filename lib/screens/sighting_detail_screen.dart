@@ -1,7 +1,9 @@
-
 import '../utils/date_text.dart';
+
 import 'dart:io';
+
 import 'package:material_ui/material_ui.dart';
+
 import '../data/sighting.dart';
 import '../data/sighting_db.dart';
 import '../species.dart';
@@ -15,8 +17,7 @@ class SightingDetailScreen extends StatefulWidget {
   const SightingDetailScreen({super.key, required this.species});
 
   @override
-  State<SightingDetailScreen> createState() =>
-      _SightingDetailScreenState();
+  State<SightingDetailScreen> createState() => _SightingDetailScreenState();
 }
 
 class _SightingDetailScreenState extends State<SightingDetailScreen> {
@@ -96,10 +97,7 @@ class _SightingDetailScreenState extends State<SightingDetailScreen> {
 
                 // About
                 if (species.description.isNotEmpty) ...[
-                  Text(
-                    'About',
-                    style: Theme.of(context).textTheme.titleLarge,
-                  ),
+                  Text('About', style: Theme.of(context).textTheme.titleLarge),
                   const SizedBox(height: 4),
                   Text(
                     species.description,
@@ -214,9 +212,7 @@ class _SightingDetailScreenState extends State<SightingDetailScreen> {
                       appBar: AppBar(),
                       body: Center(
                         child: InteractiveViewer(
-                          child: Image.file(
-                            File(_mySightings.first.photoPath),
-                          ),
+                          child: Image.file(File(_mySightings.first.photoPath)),
                         ),
                       ),
                     ),
@@ -299,26 +295,22 @@ class _SightingDetailScreenState extends State<SightingDetailScreen> {
 
     final Sighting latest = _mySightings.first;
     final int count = _mySightings.length;
-    final int points =
-        PointsService.speciesPoints(widget.species.commonName, count);
+    final int points = PointsService.speciesPoints(
+      widget.species.commonName,
+      count,
+    );
 
     return Card(
       margin: EdgeInsets.zero,
       child: Column(
         children: [
           ListTile(
-            leading: const Icon(
-              Icons.access_time,
-              color: AppColors.primary,
-            ),
+            leading: const Icon(Icons.access_time, color: AppColors.primary),
             title: Text(formatDate(latest.date)),
           ),
           const Divider(height: 1),
           ListTile(
-            leading: const Icon(
-              Icons.location_on,
-              color: AppColors.primary,
-            ),
+            leading: const Icon(Icons.location_on, color: AppColors.primary),
             title: Text(
               latest.latitude == null || latest.longitude == null
                   ? 'No location saved'
@@ -327,24 +319,14 @@ class _SightingDetailScreenState extends State<SightingDetailScreen> {
           ),
           const Divider(height: 1),
           ListTile(
-            leading: const Icon(
-              Icons.notes,
-              color: AppColors.primary,
-            ),
-            title: Text(
-              latest.notes.isEmpty ? 'No notes' : latest.notes,
-            ),
+            leading: const Icon(Icons.notes, color: AppColors.primary),
+            title: Text(latest.notes.isEmpty ? 'No notes' : latest.notes),
           ),
           const Divider(height: 1),
           ListTile(
-            leading: const Icon(
-              Icons.emoji_events,
-              color: AppColors.accent,
-            ),
+            leading: const Icon(Icons.emoji_events, color: AppColors.accent),
             title: const Text('Points earned'),
-            subtitle: Text(
-              count == 1 ? 'Seen 1 time' : 'Seen $count times',
-            ),
+            subtitle: Text(count == 1 ? 'Seen 1 time' : 'Seen $count times'),
             trailing: Text(
               '+$points',
               style: const TextStyle(

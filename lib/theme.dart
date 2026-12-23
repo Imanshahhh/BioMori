@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-
 class AppColors {
   static const Color primary = Color(0xFF285943); // Forest Green
   static const Color secondary = Color(0xFFA8BFA3); // Sage Green
@@ -10,7 +9,6 @@ class AppColors {
   static const Color textMain = Color(0xFF26332D); // Dark Charcoal
   static const Color textSecondary = Color(0xFF5F6B63); // Muted Grey
 }
-
 
 ThemeData buildTheme() {
   return ThemeData(
@@ -40,14 +38,8 @@ ThemeData buildTheme() {
         fontWeight: FontWeight.w700,
         color: AppColors.textMain,
       ),
-      bodyMedium: TextStyle(
-        fontSize: 16,
-        color: AppColors.textMain,
-      ),
-      bodySmall: TextStyle(
-        fontSize: 13,
-        color: AppColors.textSecondary,
-      ),
+      bodyMedium: TextStyle(fontSize: 16, color: AppColors.textMain),
+      bodySmall: TextStyle(fontSize: 13, color: AppColors.textSecondary),
     ),
 
     // Top bar
@@ -63,9 +55,7 @@ ThemeData buildTheme() {
       color: AppColors.surface,
       elevation: 1,
       margin: const EdgeInsets.all(8),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
     ),
 
     // Buttons
@@ -75,9 +65,7 @@ ThemeData buildTheme() {
         foregroundColor: Colors.white,
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
         textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
     ),
 
