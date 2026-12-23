@@ -6,7 +6,7 @@ A Flutter mobile app for wildlife and tree spotting, built for **ISB26603 Mobile
 
 - 📸 **Log sightings** — Capture photos using your camera or gallery.
 - 📍 **GPS & location** — Automatically record coordinates and place names using OpenStreetMap.
-- 🌳 **Species collection** — Discover 25 Malaysian species, plus additional species through iNaturalist search.
+- 🌳 **Species collection** — Discover 26 Malaysian species, plus additional species through iNaturalist search.
 - 🏆 **Points & badges** — Earn points with rarity multipliers and unlock 7 badges.
 - 🗺️ **Sightings map** — View your recorded sightings on an interactive map.
 - 💾 **Offline storage** — Sighting data is stored locally using SQLite.
