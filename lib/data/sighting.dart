@@ -1,6 +1,6 @@
-
 class Sighting {
   final int? id;
+  final int? userId;
   final String speciesName;
   final String? scientificName;
   final String type; // 'animal' or 'plant'
@@ -13,6 +13,7 @@ class Sighting {
 
   Sighting({
     this.id,
+    this.userId,
     required this.speciesName,
     this.scientificName,
     required this.type,
@@ -26,6 +27,7 @@ class Sighting {
 
   Map<String, dynamic> toMap() => {
         'id': id,
+        'userId': userId,
         'speciesName': speciesName,
         'scientificName': scientificName,
         'type': type,
@@ -39,6 +41,7 @@ class Sighting {
 
   factory Sighting.fromMap(Map<String, dynamic> m) => Sighting(
         id: m['id'] as int?,
+        userId: m['userId'] as int?,
         speciesName: m['speciesName'] as String,
         scientificName: m['scientificName'] as String?,
         type: m['type'] as String,

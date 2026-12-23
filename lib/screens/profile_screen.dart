@@ -1,11 +1,12 @@
-
 import 'package:material_ui/material_ui.dart';
-import 'my_sightings_screens.dart';
-import 'login_screen.dart';
-import '../services/points_service.dart';
-import '../services/session_service.dart';
+import '../data/app_user.dart';
+import '../services/auth_service.dart';
 import '../services/badge_service.dart';
+import '../services/points_service.dart';
 import '../species.dart';
+import 'admin_dashboard_screen.dart';
+import 'login_screen.dart';
+import 'my_sightings_screens.dart';
 
 const Color _sage = Color(0xFFA8BFA3);
 const Color _grey = Color(0xFF5F6B63);
@@ -19,10 +20,7 @@ class ProfileScreen extends StatefulWidget {
 
 class _ProfileScreenState extends State<ProfileScreen> {
   bool _loading = true;
-  bool _loggedIn = false;
-  String _name = 'Explorer';
-  String _username = 'explorer';
-  String _joined = '';
+  AppUser? _user;
   HomeStats? _stats;
   List<BadgeInfo> _badges = [];
 
@@ -33,55 +31,53 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Future<void> _init() async {
-    Session? s;
+    final user = AuthService.current;
     HomeStats? stats;
     List<BadgeInfo> badges = [];
-
-    try {
-      s = await SessionService.current();
-    } catch (e) {
-      debugPrint('Session load failed: $e');
-    }
-
-    try {
-      stats = await PointsService.load();
-      badges = await BadgeService.load();
-    } catch (e) {
-      debugPrint('Stats load failed: $e');
-    }
-
-    if (!mounted) return;
-
-    setState(() {
-      if (s != null) {
-        _loggedIn = true;
-        _username = s.username;
-        _name = s.name;
-        _joined = s.joined;
+    if (user != null && !user.isAdmin) {
+      try {
+        stats = await PointsService.load();
+        badges = await BadgeService.load();
+      } catch (e) {
+        debugPrint('Profile load failed: $e');
       }
-
+    }
+    if (!mounted) return;
+    setState(() {
+      _user = user;
       _stats = stats;
       _badges = badges;
       _loading = false;
     });
   }
 
-  Future<void> _login(String username) async {
-    await SessionService.login(username);
-    await _init();
+  void _login(AppUser user) {
+    setState(() => _loading = true);
+    _init();
   }
 
   Future<void> _logout() async {
-    await SessionService.logout();
-
+    await AuthService.logout();
     if (!mounted) return;
+    setState(() {
+      _user = null;
+      _stats = null;
+      _badges = [];
+    });
+  }
 
-    setState(() => _loggedIn = false);
+  String _joinedText(String iso) {
+    final d = DateTime.tryParse(iso);
+    if (d == null) return '';
+    const m = [
+      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+    ];
+    return '${m[d.month - 1]} ${d.year}';
   }
 
   void _editName() {
-    final controller = TextEditingController(text: _name);
-
+    final controller = TextEditingController(text: _user?.displayName ?? '');
     showDialog(
       context: context,
       builder: (dialogContext) {
@@ -89,9 +85,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           title: const Text('Edit profile'),
           content: TextField(
             controller: controller,
-            decoration: const InputDecoration(
-              labelText: 'Display name',
-            ),
+            decoration: const InputDecoration(labelText: 'Display name'),
           ),
           actions: [
             TextButton(
@@ -101,19 +95,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
             TextButton(
               onPressed: () async {
                 final newName = controller.text.trim();
-
                 if (newName.isNotEmpty) {
-                  await SessionService.saveName(newName);
-
+                  await AuthService.updateDisplayName(newName);
                   if (!mounted) return;
-
-                  setState(() {
-                    _name = newName;
-                  });
+                  setState(() => _user = AuthService.current);
                 }
-
                 if (!dialogContext.mounted) return;
-
                 Navigator.of(dialogContext).pop();
               },
               child: const Text('Save'),
@@ -140,10 +127,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
               ),
               const SizedBox(height: 4),
-              Text(
-                label,
-                style: const TextStyle(color: _grey),
-              ),
+              Text(label, style: const TextStyle(color: _grey)),
             ],
           ),
         ),
@@ -151,26 +135,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  Widget buildBadge(
-    IconData icon,
-    String label,
-    bool earned,
-  ) {
+  Widget buildBadge(IconData icon, String label, bool earned) {
     final green = Theme.of(context).colorScheme.primary;
-
     return SizedBox(
       width: 92,
       child: Column(
         children: [
           CircleAvatar(
             radius: 28,
-            backgroundColor:
-                earned ? green : const Color(0xFFE3E6E1),
+            backgroundColor: earned ? green : const Color(0xFFE3E6E1),
             child: Icon(
               icon,
-              color: earned
-                  ? Colors.white
-                  : const Color(0xFF9AA39C),
+              color: earned ? Colors.white : const Color(0xFF9AA39C),
             ),
           ),
           const SizedBox(height: 6),
@@ -190,28 +166,22 @@ class _ProfileScreenState extends State<ProfileScreen> {
   @override
   Widget build(BuildContext context) {
     if (_loading) {
-      return const Center(
-        child: CircularProgressIndicator(),
-      );
+      return const Center(child: CircularProgressIndicator());
     }
-
-    if (!_loggedIn) {
+    final user = _user;
+    if (user == null) {
       return LoginScreen(onLogin: _login);
     }
-
-    final stats = _stats ?? HomeStats(0, 0, 0, 0, []);
-
-    final int points = stats.points;
-    final int animals = stats.animals;
-    final int plants = stats.plants;
-    final int total = Species.samples.length;
-    final int found = stats.speciesFound;
+    if (user.isAdmin) {
+      return AdminDashboardScreen(onLogout: _logout);
+    }
 
     final green = Theme.of(context).colorScheme.primary;
-
-    final initial = _name.isEmpty
-        ? '?'
-        : _name[0].toUpperCase();
+    final stats = _stats ?? HomeStats(0, 0, 0, 0, []);
+    final int total = Species.samples.length;
+    final int found = stats.speciesFound;
+    final name = user.displayName;
+    final initial = name.isEmpty ? '?' : name[0].toUpperCase();
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
@@ -235,42 +205,28 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  _name,
+                  name,
                   style: const TextStyle(
-                    fontSize: 22,
-                    fontWeight: FontWeight.w800,
-                  ),
+                      fontSize: 22, fontWeight: FontWeight.w800),
                 ),
                 const SizedBox(height: 4),
-                Text(
-                  '@$_username · Joined $_joined',
-                  style: const TextStyle(color: _grey),
-                ),
+                Text('@${user.username} · Joined ${_joinedText(user.createdAt)}',
+                    style: const TextStyle(color: _grey)),
               ],
             ),
           ),
-
           const SizedBox(height: 20),
-
           Row(
             children: [
-              buildStatCard('$points', 'Points'),
-              buildStatCard('$animals', 'Animals'),
-              buildStatCard('$plants', 'Plants'),
+              buildStatCard('${stats.points}', 'Points'),
+              buildStatCard('${stats.animals}', 'Animals'),
+              buildStatCard('${stats.plants}', 'Plants'),
             ],
           ),
-
           const SizedBox(height: 8),
-
-          Text(
-            'Collection  $found / $total',
-            style: const TextStyle(
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-
+          Text('Collection  $found / $total',
+              style: const TextStyle(fontWeight: FontWeight.w700)),
           const SizedBox(height: 8),
-
           ClipRRect(
             borderRadius: BorderRadius.circular(8),
             child: LinearProgressIndicator(
@@ -280,19 +236,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
               color: green,
             ),
           ),
-
           const SizedBox(height: 20),
-
           Text(
             'Badges  ${_badges.where((b) => b.earned).length} / ${_badges.length}',
-            style: const TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w800,
-            ),
+            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
           ),
-
           const SizedBox(height: 12),
-
           Wrap(
             spacing: 8,
             runSpacing: 16,
@@ -301,31 +250,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 GestureDetector(
                   onTap: () => ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
-                      content: Text(
-                        b.earned
-                            ? '${b.label}: earned!'
-                            : '${b.label}: ${b.hint}',
-                      ),
+                      content: Text(b.earned
+                          ? '${b.label}: earned!'
+                          : '${b.label}: ${b.hint}'),
                     ),
                   ),
-                  child: buildBadge(
-                    b.icon,
-                    b.label,
-                    b.earned,
-                  ),
+                  child: buildBadge(b.icon, b.label, b.earned),
                 ),
             ],
           ),
-
           const SizedBox(height: 20),
-
-          // My Sightings - refresh profile when returning.
           Card(
             child: ListTile(
-              leading: Icon(
-                Icons.list_alt,
-                color: green,
-              ),
+              leading: Icon(Icons.list_alt, color: green),
               title: const Text('My Sightings'),
               trailing: const Icon(Icons.chevron_right),
               onTap: () async {
@@ -334,28 +271,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     builder: (_) => const MySightingsScreen(),
                   ),
                 );
-
-                if (!mounted) return;
-
-                await _init();
+                _init();
               },
             ),
           ),
-
           Card(
             child: ListTile(
-              leading: Icon(
-                Icons.edit,
-                color: green,
-              ),
+              leading: Icon(Icons.edit, color: green),
               title: const Text('Edit profile'),
               trailing: const Icon(Icons.chevron_right),
               onTap: _editName,
             ),
           ),
-
           const SizedBox(height: 12),
-
           SizedBox(
             width: double.infinity,
             child: OutlinedButton.icon(

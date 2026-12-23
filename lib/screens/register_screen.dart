@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../services/auth_service.dart';
 
 const Color _errorRed = Color(0xFFB3261E);
 
@@ -14,6 +15,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final TextEditingController _usernameController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
   bool _hidePassword = true;
+  bool _busy = false;
   String _error = '';
 
   @override
@@ -24,23 +26,25 @@ class _RegisterScreenState extends State<RegisterScreen> {
     super.dispose();
   }
 
-  void _createAccount() {
-    final name = _nameController.text.trim();
-    final username = _usernameController.text.trim();
-    final password = _passwordController.text;
-    if (name.isEmpty || username.isEmpty || password.isEmpty) {
+  Future<void> _createAccount() async {
+    setState(() {
+      _error = '';
+      _busy = true;
+    });
+    final err = await AuthService.register(
+      _nameController.text,
+      _usernameController.text,
+      _passwordController.text,
+    );
+    if (!mounted) return;
+    if (err != null) {
       setState(() {
-        _error = 'Please fill in all fields';
+        _error = err;
+        _busy = false;
       });
       return;
     }
-    if (password.length < 6) {
-      setState(() {
-        _error = 'Password must be at least 6 characters';
-      });
-      return;
-    }
-    Navigator.of(context).pop(username);
+    Navigator.of(context).pop(_usernameController.text.trim());
   }
 
   @override
@@ -71,17 +75,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
               controller: _passwordController,
               obscureText: _hidePassword,
               decoration: InputDecoration(
-                labelText: 'Password',
+                labelText: 'Password (at least 8 characters)',
                 prefixIcon: const Icon(Icons.lock),
                 suffixIcon: IconButton(
                   icon: Icon(
                     _hidePassword ? Icons.visibility : Icons.visibility_off,
                   ),
-                  onPressed: () {
-                    setState(() {
-                      _hidePassword = !_hidePassword;
-                    });
-                  },
+                  onPressed: () =>
+                      setState(() => _hidePassword = !_hidePassword),
                 ),
               ),
             ),
@@ -92,8 +93,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   const Icon(Icons.error, color: _errorRed, size: 18),
                   const SizedBox(width: 6),
                   Expanded(
-                    child: Text(_error,
-                        style: const TextStyle(color: _errorRed)),
+                    child:
+                        Text(_error, style: const TextStyle(color: _errorRed)),
                   ),
                 ],
               ),
@@ -102,8 +103,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
             SizedBox(
               width: double.infinity,
               child: ElevatedButton(
-                onPressed: _createAccount,
-                child: const Text('Create account'),
+                onPressed: _busy ? null : _createAccount,
+                child: Text(_busy ? 'Creating...' : 'Create account'),
               ),
             ),
           ],

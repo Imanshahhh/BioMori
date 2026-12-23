@@ -1,11 +1,13 @@
 import 'package:material_ui/material_ui.dart';
+import '../data/app_user.dart';
+import '../services/auth_service.dart';
 import 'register_screen.dart';
 
 const Color _errorRed = Color(0xFFB3261E);
 const Color _grey = Color(0xFF5F6B63);
 
 class LoginScreen extends StatefulWidget {
-  final void Function(String username) onLogin;
+  final void Function(AppUser user) onLogin;
 
   const LoginScreen({super.key, required this.onLogin});
 
@@ -17,6 +19,7 @@ class _LoginScreenState extends State<LoginScreen> {
   final TextEditingController _usernameController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
   bool _hidePassword = true;
+  bool _busy = false;
   String _error = '';
 
   @override
@@ -26,24 +29,33 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
-  void _tryLogin() {
+  Future<void> _tryLogin() async {
     final username = _usernameController.text.trim();
     final password = _passwordController.text;
     if (username.isEmpty || password.isEmpty) {
-      setState(() {
-        _error = 'Please enter your username and password';
-      });
+      setState(() => _error = 'Please enter your username and password');
       return;
     }
     setState(() {
       _error = '';
+      _busy = true;
     });
-    widget.onLogin(username);
+    final err = await AuthService.login(username, password);
+    if (!mounted) return;
+    if (err != null) {
+      setState(() {
+        _error = err;
+        _busy = false;
+      });
+      return;
+    }
+    setState(() => _busy = false);
+    widget.onLogin(AuthService.current!);
   }
 
   Future<void> _openRegister() async {
     final newUsername = await Navigator.of(context).push<String>(
-      MaterialPageRoute(builder: (_) => RegisterScreen()),
+      MaterialPageRoute(builder: (_) => const RegisterScreen()),
     );
     if (newUsername != null && mounted) {
       _usernameController.text = newUsername;
@@ -99,11 +111,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 icon: Icon(
                   _hidePassword ? Icons.visibility : Icons.visibility_off,
                 ),
-                onPressed: () {
-                  setState(() {
-                    _hidePassword = !_hidePassword;
-                  });
-                },
+                onPressed: () => setState(() => _hidePassword = !_hidePassword),
               ),
             ),
           ),
@@ -114,8 +122,8 @@ class _LoginScreenState extends State<LoginScreen> {
                 const Icon(Icons.error, color: _errorRed, size: 18),
                 const SizedBox(width: 6),
                 Expanded(
-                  child: Text(_error,
-                      style: const TextStyle(color: _errorRed)),
+                  child:
+                      Text(_error, style: const TextStyle(color: _errorRed)),
                 ),
               ],
             ),
@@ -124,13 +132,13 @@ class _LoginScreenState extends State<LoginScreen> {
           SizedBox(
             width: double.infinity,
             child: ElevatedButton(
-              onPressed: _tryLogin,
-              child: const Text('Login'),
+              onPressed: _busy ? null : _tryLogin,
+              child: Text(_busy ? 'Logging in...' : 'Login'),
             ),
           ),
           const SizedBox(height: 8),
           TextButton(
-            onPressed: _openRegister,
+            onPressed: _busy ? null : _openRegister,
             child: const Text('Create account'),
           ),
         ],

@@ -12,7 +12,9 @@ import 'sighting_entry_screen.dart';
 const LatLng _kualaLumpur = LatLng(3.1390, 101.6869);
 
 class MapScreen extends StatefulWidget {
-  const MapScreen({super.key});
+  final bool showAll; // admin: show every user's sightings
+
+  const MapScreen({super.key, this.showAll = false});
 
   @override
   State<MapScreen> createState() => _MapScreenState();
@@ -36,7 +38,9 @@ class _MapScreenState extends State<MapScreen> {
     List<Sighting> data = [];
 
     try {
-      data = await SightingDb.instance.getAll();
+      data = widget.showAll
+          ? await SightingDb.instance.getEverything()
+          : await SightingDb.instance.getAll();
     } catch (e) {
       debugPrint('Map load failed: $e');
     }
