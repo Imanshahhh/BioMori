@@ -204,5 +204,13 @@ class Species {
         'It grows only on Mount Kinabalu and nearby Mount Tambuyukon.',
         'Endangered', 'Rare'),
         
+    Species(26, "Rothschild's Slipper Orchid", 'Paphiopedilum rothschildianum',
+        'Plant',
+        'assets/images/slipper_orchid.jpg',
+        'A rare orchid with long, spreading petals and a pouch-shaped lip.',
+        'Mountain forests and rocky slopes in Sabah, Borneo',
+        'It can take around 15 years to flower when grown from seed.',
+        'Endangered', 'Rare'),
+        
   ];
 }
